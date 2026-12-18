@@ -1,0 +1,17 @@
+// Cloudflare settings for Roz. Keys are NOT kept here: add them in the Cloudflare dashboard as Secrets.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "roz",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/icons/*"]
+  },
+  // Every 30 minutes: daily reminders (on the hour in India) and the IPO list (when 6 hours old).
+  "triggers": { "crons": ["0,30 * * * *"] },
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}
