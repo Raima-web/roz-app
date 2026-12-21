@@ -9,12 +9,69 @@
   "background_color": "#f3eee4",
   "theme_color": "#6b8f65",
   "icons": [
-    { "src": "/icons/192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icons/192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Add a spend", "url": "/#money", "icons": [{ "src": "/icons/192.png", "sizes": "192x192" }] },
-    { "name": "Log a meal", "url": "/#food", "icons": [{ "src": "/icons/192.png", "sizes": "192x192" }] }
+    {
+      "name": "Add a spend",
+      "short_name": "Spend",
+      "url": "/#money",
+      "icons": [
+        {
+          "src": "/icons/192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Log a meal",
+      "short_name": "Meal",
+      "url": "/#food",
+      "icons": [
+        {
+          "src": "/icons/192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Daily check-in",
+      "short_name": "Check-in",
+      "url": "/#today",
+      "icons": [
+        {
+          "src": "/icons/192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Loans and EMIs",
+      "short_name": "Loans",
+      "url": "/#loans",
+      "icons": [
+        {
+          "src": "/icons/192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

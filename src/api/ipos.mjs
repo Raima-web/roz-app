@@ -2,6 +2,7 @@
 // refreshes it with a web search when it is older than 6 hours.
 import { adminClient, bearer, json, userClient } from "../lib/supa.mjs";
 import { LOCK_MS } from "../lib/ipo.mjs";
+import { searchReady } from "../lib/llm.mjs";
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "Use POST." }, 405);
@@ -21,8 +22,8 @@ export default async (req) => {
   return json({
     ipos,
     updatedAt: row?.updated_at || null,
-    refreshing: busy || (!ipos.length && !!process.env.ANTHROPIC_API_KEY),
+    refreshing: busy || (!ipos.length && searchReady()),
     note: d.note || "",
-    problem: d.lastError || (process.env.ANTHROPIC_API_KEY ? "" : "The IPO list needs a Claude key (ANTHROPIC_API_KEY in Cloudflare), because it searches the web. Google's free AI does not include web search."),
+    problem: d.lastError || (searchReady() ? "" : "The IPO list needs the free Google Gemini key (GEMINI_API_KEY in Cloudflare), because it searches the web."),
   });
 };

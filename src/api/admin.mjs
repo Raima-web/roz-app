@@ -89,6 +89,28 @@ export default async (req) => {
         if (error) return json({ error: error.message }, 400);
         return json({ ok: true });
       }
+      case "errors": {
+        const { data, error } = await sb.from("error_log").select("*").order("created_at", { ascending: false }).limit(60);
+        if (error) return json({ errors: [], setup: true });
+        const { data: profiles } = await sb.from("profiles").select("id, full_name, email");
+        const who = Object.fromEntries((profiles || []).map((p) => [p.id, p.full_name || p.email || ""]));
+        return json({ errors: data.map((e) => ({ ...e, who: who[e.user_id] || "" })) });
+      }
+      case "clear_errors": {
+        const { error } = await sb.from("error_log").delete().gte("created_at", "2000-01-01");
+        if (error) throw error;
+        return json({ ok: true });
+      }
+      case "mfa_reset": {
+        if (!id) return json({ error: "Pick a user." }, 400);
+        const { data, error } = await sb.auth.admin.mfa.listFactors({ userId: id });
+        if (error) return json({ error: error.message }, 400);
+        for (const f of data?.factors || []) {
+          const { error: e2 } = await sb.auth.admin.mfa.deleteFactor({ userId: id, id: f.id });
+          if (e2) return json({ error: e2.message }, 400);
+        }
+        return json({ ok: true, removed: (data?.factors || []).length });
+      }
       default:
         return json({ error: "Unknown action." }, 400);
     }

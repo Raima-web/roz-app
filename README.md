@@ -37,8 +37,8 @@ Roz tracks money, meals, steps and investments. Your data stays in Supabase. Clo
 2. For each key below, choose type **Secret**, type the name exactly as shown, and paste the value. These are the same values you had in Netlify.
    - `SUPABASE_ANON_KEY`: in Supabase, the publishable key (Project Settings > API Keys).
    - `SUPABASE_SERVICE_ROLE_KEY`: in Supabase, the secret key (`sb_secret_...`).
-   - `GEMINI_API_KEY`: free AI from Google, used first for meals, photos, SMS, the coach and chat. Get it at aistudio.google.com > **Get API key** > **Create API key**.
-   - `ANTHROPIC_API_KEY` (optional): Claude. It's used when Gemini's free daily limit runs out, and it's needed for the IPO list, which searches the web.
+   - `GEMINI_API_KEY`: free AI from Google, used for meals, photos, SMS, the coach, Ask Roz, the freelance finder and the IPO list. See "Switch on the free AI" below.
+   - `ANTHROPIC_API_KEY` (optional, paid): Claude. It's used when Gemini fails or its free daily limit runs out.
    - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`: only if you set up phone reminders.
 3. Click **Deploy**.
 
@@ -54,6 +54,38 @@ Roz tracks money, meals, steps and investments. Your data stays in Supabase. Clo
 ## Loans tab (update 3, 21 Dec 2026)
 Track credit cards, personal loans and home loans (such as LIC Housing Finance) in their own tab: what is left, EMIs, months left, debt-free date, interest still to pay, card bills and minimum due, a pay-off-faster calculator, and home loan interest and principal paid this financial year.
 Before using it, run `supabase/update-3-loans.sql` once in Supabase > SQL Editor (safe to run again). `schema.sql` already includes it for new projects.
+
+## Update 4 (21 Dec 2026): 20 upgrades
+New in this version, all manual entry as before:
+- **Profile:** backup and restore (one file with everything), app lock with a PIN or fingerprint/face, 2-step sign-in with an authenticator app, look and language (warm dark mode, bigger text, Hindi).
+- **Today:** daily check-in (mood, energy, sleep, habits with streaks), "coming up" alerts for renewals and warranties, a monthly backup nudge.
+- **Money:** split and who owes whom, trips and events, sinking funds, receipts and warranties (with photos), and **Earn more**, a freelance finder that searches the web for gigs that fit your skills.
+- **Invest:** insurance and renewals, emergency fund meter, tax planner (old vs new regime, FY 2026-27).
+- **Move:** body and sleep log (weight, waist, sleep) with charts. **Food:** your usual meals in one tap. **Reports:** what your check-ins say about your spending.
+- **Admin:** is the AI on, error alerts from everyone's phones, and turning off 2-step sign-in for someone who lost their phone.
+- The phone layout fix: 5 tabs at the bottom and a More menu.
+- Long-press the installed app icon for shortcuts (spend, meal, check-in, loans). On Android and computers the icon shows a badge when something is due.
+
+### Do these once
+1. **Supabase > SQL Editor:** paste everything from `supabase/update-4-life.sql`, click **Run**. It adds one table, a private photo folder for receipts, the error log, and the 2-step sign-in rule. Safe to run again. (`schema.sql` already includes it for new projects.)
+2. **Switch on the free AI** (below), if you haven't.
+3. Upload the files to GitHub (see "Updating later"). Include the new `public/css` and `public/js` folders, `tests`, and `.github` (on a Mac, press Cmd+Shift+. in Finder to see the `.github` folder before you drag).
+
+## Switch on the free AI (Google Gemini, no card needed)
+1. Open **aistudio.google.com/app/apikey** and sign in with any Google account.
+2. Click **Create API key**. If it asks for a project, pick the one it suggests. Copy the key (it starts with `AIza`).
+3. In Cloudflare: **Workers & Pages** > **roz** > **Settings** > **Variables and Secrets** > **Add**. Type: **Secret**. Name: `GEMINI_API_KEY`. Value: paste the key. Click **Deploy**.
+4. Open Roz, go to **Admin**, and check that **AI features** says **On**. Click **Test the AI**.
+
+What is free: Google's free tier covers Roz's normal use (a few hundred AI requests a day, reset at 1:30 PM India time). Web search, used by the freelance finder and the IPO list, is free on `gemini-2.5-flash` (Google lists 500 searches a day); Roz picks that model for searches by itself. If Google changes its free limits, Roz says so in the app instead of breaking. Google may use what is sent to its free tier to improve its products, so don't type anything private into the AI features.
+
+## Automatic checks
+`npm test` opens the app in a headless Chrome with a pretend database and checks every tab, on a phone and a computer screen, in light and dark mode, plus each new feature. On GitHub it runs by itself after every upload: see **roz-app > Actions**. A red cross means something broke.
+
+When you change a file in `public/css` or `public/js`, raise the `?v=7` number on its line in `index.html` and in `sw.js` (and the `CACHE` name in `sw.js`), so phones fetch the new copy.
+
+## Faster in India: move the database to Mumbai
+See `MOVE-TO-MUMBAI.md`.
 
 ## Updating later
 Upload changed files to `roz-app` on GitHub (Add file > Upload files, then Commit changes). Cloudflare deploys them by itself in about a minute, and open apps update themselves.

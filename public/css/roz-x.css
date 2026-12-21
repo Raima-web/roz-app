@@ -1,0 +1,121 @@
+/* Roz add-ons: styles for the new cards, the app lock, warm dark mode and bigger text. Loaded after the main styles. */
+
+/* ---------- shared pieces ---------- */
+.xgrid{margin-top:16px}
+.xwide{grid-column:1/-1}
+.xtop:empty{display:none}
+.xh{margin-bottom:10px;flex-wrap:wrap;gap:6px 8px}
+.xcard{background:var(--pan2);border-radius:16px;padding:12px 14px;margin-top:10px}
+.xcard .bar{margin:6px 0 4px;background:var(--pan)}
+.xpill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--pan2);color:var(--mut);vertical-align:1px}
+.xcard .xpill{background:var(--pan)}
+.xpill.warn{background:#f6e0d6;color:#8a4329}
+.xpill.ok{background:#dfe9da;color:#3f6339}
+.xtrio{margin:4px 0 6px}
+.xtrio>div{background:var(--pan2)!important;border-color:transparent!important}
+.xtrio .note{display:block;font-size:12.5px}
+.xtrio .xbest{outline:2px solid var(--blue);outline-offset:-2px}
+.xline{width:100%;height:auto;display:block;margin-top:6px;overflow:visible}
+.xline path{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.xline .xgoal{stroke:var(--mut);stroke-dasharray:4 4;stroke-width:1;vector-effect:non-scaling-stroke}
+.xcharts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:12px}
+.xlink{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:99px;background:var(--pan);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}
+.xlink:hover{border-color:var(--blue)}
+.xpre{white-space:pre-wrap;font-size:12px;background:var(--pan2);padding:8px;border-radius:8px;max-height:200px;overflow:auto}
+.xdate{width:auto;min-height:36px;padding:4px 10px}
+.modal.xmodal>div{max-width:520px}
+.xmodal .seg{margin-bottom:2px}
+
+/* daily check-in */
+.xci{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end}
+.xmood{display:flex;gap:6px;margin-top:4px}
+.xmood button{flex:1;min-height:46px;font-size:24px;padding:4px;background:var(--pan2);border:2px solid transparent;border-radius:14px;filter:grayscale(.6);opacity:.75}
+.xmood button.on{border-color:var(--blue);background:var(--pan);filter:none;opacity:1}
+#ciEnergy{margin-top:4px}#ciEnergy button{min-width:40px}
+.xsleep{display:grid;gap:4px}
+.xhabits{margin-top:6px}
+.xhabits button.on::before{content:"✓ "}
+.xstreaks{display:grid;gap:6px}
+.xst{display:grid;grid-template-columns:minmax(0,1fr) auto 3.2em;gap:10px;align-items:center;font-size:14px}
+.xst>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xst b{text-align:right}
+.xdots14{display:grid;grid-template-columns:repeat(14,9px);gap:3px}
+.xdots14 i{width:9px;height:9px;border-radius:3px;background:var(--pan2)}
+.xdots14 i.on{background:var(--blue)}
+@media(max-width:420px){.xdots14{grid-template-columns:repeat(14,6px);gap:2px}.xdots14 i{width:6px;height:6px}}
+
+/* meal templates */
+.xtpl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.xtplc{display:inline-flex;align-items:stretch;background:var(--pan2);border-radius:14px;overflow:hidden}
+.xtplb{background:transparent;color:var(--ink);text-align:left;display:grid;padding:8px 6px 8px 12px;min-height:48px;font-weight:600}
+.xtplb small{color:var(--mut);font-weight:500;font-size:12px}
+.xtplx{background:transparent;color:var(--mut);padding:0 10px;min-height:48px}
+.xtplb:hover,.xtplx:hover{filter:none;background:var(--line)}
+
+/* gigs */
+.xgigs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.xgigs .xcard{margin-top:0;display:flex;flex-direction:column}
+.xgigs .xcard>.flex:last-child{margin-top:auto;padding-top:8px}
+.xfit{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;font-weight:800;font-size:13px;background:conic-gradient(var(--blue) calc(var(--f)*1%),var(--line) 0);position:relative}
+.xfit::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--pan2)}
+.xfit{isolation:isolate}.xfit::before{z-index:-1}
+#gfProf summary{cursor:pointer;padding:4px 0}
+
+/* ---------- app lock ---------- */
+html.xlocked body>*:not(.xlock):not(.modal){visibility:hidden}
+.xlock{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:20px}
+.xlock-in{width:min(340px,100%);text-align:center;display:grid;gap:10px;justify-items:center}
+.xlock h2{margin:6px 0 0}
+.xdots{display:flex;gap:14px;margin:8px 0}
+.xdots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--blue)}
+.xdots i.on{background:var(--blue)}
+.xpin-in{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.xpad{display:grid;grid-template-columns:repeat(3,72px);gap:12px;margin:6px 0}
+.xpad button{height:64px;border-radius:50%;font-size:24px;font-weight:600;background:var(--pan);color:var(--ink);border:1px solid var(--line)}
+.xpad button:hover{filter:none;background:var(--pan2)}
+.shake{animation:xshake .35s}
+@keyframes xshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+/* ---------- bigger text ---------- */
+html[data-size=l]{zoom:1.12}
+html[data-size=xl]{zoom:1.25}
+@supports not (zoom:1){html[data-size=l] body{font-size:18px}html[data-size=xl] body{font-size:20px}}
+
+/* ---------- warm dark mode ---------- */
+html[data-theme=dark]{color-scheme:dark}
+html[data-theme=dark]:root{--bg:#1b1f1c;--pan:#242925;--pan2:#2d332e;--line:#3a423b;--ink:#ece6da;--mut:#a7aa9d;--blue:#8fb088;--teal:#7fb6ab;--yel:#d6b173;--red:#de977d;--ok:#8cbc84;--sage:#8fb088;--sage-soft:#2f3a2e;--shadow:0 1px 2px rgba(0,0,0,.3)}
+html[data-theme=dark] body{background:var(--bg)}
+html[data-theme=dark] header{background:transparent}
+html[data-theme=dark] .hero>.pan:first-child{background:linear-gradient(160deg,#2b3529 0%,#283027 70%,#262a25 100%);border-color:#334031}
+html[data-theme=dark] .hero>.pan:first-child .bar{background:rgba(0,0,0,.25)}
+html[data-theme=dark] .trio div{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.07)}
+html[data-theme=dark] .cap{color:#b9c7b4}
+html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea{background:#1f2420;color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] input::placeholder,html[data-theme=dark] textarea::placeholder{color:#7d8276}
+html[data-theme=dark] button,html[data-theme=dark] .btn{color:#14180f}
+html[data-theme=dark] button.ghost,html[data-theme=dark] .ghost{color:var(--ink)}
+html[data-theme=dark] .chips button,html[data-theme=dark] .seg button,html[data-theme=dark] .choices button,html[data-theme=dark] .qa,html[data-theme=dark] .xmood button,html[data-theme=dark] .xpad button,html[data-theme=dark] .xtplb,html[data-theme=dark] .xtplx,html[data-theme=dark] .person,html[data-theme=dark] .nav-more-btn{color:var(--ink)}
+html[data-theme=dark] .seg button{color:var(--mut)}html[data-theme=dark] .seg button.on{color:var(--ink)}
+html[data-theme=dark] .chips button.on,html[data-theme=dark] .choices button.pri,html[data-theme=dark] .keys button.eq,html[data-theme=dark] .chat .q{color:#14180f}
+html[data-theme=dark] .qa:hover{background:var(--pan2)}
+html[data-theme=dark] nav{background:rgba(30,35,31,.95);border-color:var(--line)}
+html[data-theme=dark] nav a.on{color:var(--blue)}
+html[data-theme=dark] .alert{background:#3a2c25;color:var(--ink)}
+html[data-theme=dark] .alert.ok{background:#27332a}
+html[data-theme=dark] .msg.err,html[data-theme=dark] .pill.off,html[data-theme=dark] .xpill.warn{background:#43291f;color:#f0b9a3}
+html[data-theme=dark] .pill.on,html[data-theme=dark] .xpill.ok,html[data-theme=dark] .ln-tag.ok{background:#2a3a28;color:#a9d3a1!important}
+html[data-theme=dark] .due,html[data-theme=dark] .extra-line{background:#33301f}
+html[data-theme=dark] .keys button.op{background:#2f3a2e;color:var(--blue)}
+html[data-theme=dark] .daybars i{background:#7d6d4c}
+html[data-theme=dark] .gchart i{background:#6e6550}
+html[data-theme=dark] #toast{background:#ece6da;color:#1b1f1c}
+html[data-theme=dark] .modal{background:rgba(0,0,0,.55)}
+html[data-theme=dark] .choices button.pri small{color:#24301f}
+html[data-theme=dark] .ins div{background:var(--pan2)}
+html[data-theme=dark] .xlink{background:var(--pan2)}
+html[data-theme=dark] .whoChip{background:var(--pan)}
+html[data-theme=dark] .offline{color:#14180f}
+html[data-theme=dark] a{color:var(--teal)}
+html[data-theme=dark] .see{color:var(--red)}
+html[data-theme=dark] svg text{fill:var(--mut)}
+html[data-theme=dark] img[alt="QR code to scan"]{background:#fff}

@@ -4,6 +4,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { adminClient } from "./supa.mjs";
 import { FRESH_MS, LOCK_MS, cleanIpos, pickJson } from "./ipo.mjs";
+import { hasClaude, hasGemini, searchJson } from "./llm.mjs";
 
 const MODEL = "claude-opus-5-5";
 let client;
@@ -51,7 +52,7 @@ async function search(today) {
 }
 
 export async function refreshIposIfStale() {
-  if (!process.env.ANTHROPIC_API_KEY) return "no AI key";
+  if (!hasGemini() && !hasClaude()) return "no AI key";
   const sb = adminClient();
   const { data: row, error } = await sb.from("ipo_cache").select("data, updated_at, refreshing_since").eq("id", 1).maybeSingle();
   if (error) return "ipo_cache table missing: " + error.message;
@@ -75,7 +76,10 @@ export async function refreshIposIfStale() {
 
   const old = row?.data || {};
   try {
-    const raw = await search(istToday());
+    // Free first: Gemini with Google Search. Claude (deeper search) is used when Gemini fails or is not set up.
+    let raw;
+    try { raw = hasGemini() ? (await searchJson(prompt(istToday()))).data : await search(istToday()); }
+    catch (e) { if (!hasClaude()) throw e; raw = await search(istToday()); }
     const ipos = cleanIpos(raw);
     if (!ipos.length && (old.ipos || []).length) throw new Error("The search came back empty.");
     await sb.from("ipo_cache").update({

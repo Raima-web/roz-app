@@ -1,6 +1,6 @@
 // Calorie estimates from a meal photo or a meal name, and reading a pasted bank SMS.
 // Only signed-in users can call it; the AI keys (Gemini, Claude) stay on the server.
-import { AiError, aiReady, askJson } from "../lib/llm.mjs";
+import { AiError, aiReady, askJson, searchJson } from "../lib/llm.mjs";
 import { adminClient, caller, json } from "../lib/supa.mjs";
 
 
@@ -56,6 +56,11 @@ const SCHEMA = {
       type: "array",
       items: obj({ name: { type: "string" }, qty: { type: "string" }, question: { type: "string" }, options: { type: "array", items: { type: "string" } } }),
     },
+  }),
+  gigs: obj({
+    gigs: { type: "array", items: obj({ title: { type: "string" }, platform: { type: "string" }, url: { type: "string" }, kind: { type: "string" }, pay_low: { type: "number" }, pay_high: { type: "number" }, pay_per: { type: "string" }, hours_week: { type: "number" }, fit: { type: "number" }, why: { type: "string" }, first_step: { type: "string" }, posted: { type: "string" } }) },
+    tips: { type: "array", items: { type: "string" } },
+    note: { type: "string" },
   }),
   estimate: obj({
     kcal: { type: "number" }, protein_g: { type: "number" }, carbs_g: { type: "number" }, fat_g: { type: "number" },
@@ -172,6 +177,46 @@ export default async (req) => {
         .map((h) => `Q: ${String(h.q || "").slice(0, 300)}\nA: ${String(h.a || "").slice(0, 1200)}`).join("\n\n");
       return json(await ask(rules + (hist ? "\n\nEARLIER IN THIS CHAT:\n" + hist : "") +
         "\n\nAnswer this question in plain text, at most about 120 words, no markdown tables:\n" + q, SCHEMA.chat, "low"));
+    }
+    if (body.task === "gigs") {
+      const p = body.profile || {}, cut = (v, n) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+      const prof = {
+        work: cut(p.work, 120), skills: cut(p.skills, 300), years: cut(p.years, 10), income: cut(p.income, 20), hours: cut(p.hours, 10),
+        city: cut(p.city, 60), remote: p.remote ? "yes" : "no", langs: cut(p.langs, 80), kinds: cut(p.kinds, 120), avoid: cut(p.avoid, 200),
+      };
+      if (!prof.work && !prof.skills) return json({ error: "Tell Roz what you do and your skills first." }, 400);
+      const today = new Date().toISOString().slice(0, 10);
+      const ask1 =
+        `Today is ${today}. Find real, current ways for this person in India to earn extra money on the side, that they have a real chance of getting.\n` +
+        `Their work: ${prof.work || "-"}\nSkills: ${prof.skills || "-"}\nYears of experience: ${prof.years || "-"}\nCurrent monthly income (INR): ${prof.income || "-"}\n` +
+        `Spare hours a week: ${prof.hours || "-"}\nCity: ${prof.city || "-"}\nRemote only: ${prof.remote}\nLanguages: ${prof.langs || "-"}\nWants: ${prof.kinds || "any freelance, part-time or project work"}\nAvoid: ${prof.avoid || "-"}\n\n` +
+        `Search the web (Upwork, Fiverr, Freelancer.com, Toptal, Contra, Internshala, LinkedIn jobs, Naukri, Indeed India, Truelancer, Chegg/tutoring sites, ` +
+        `Swiggy/Zomato/Urban Company partner pages, local city listings) for openings or well-paid, in-demand gig types that match their skills and spare hours. ` +
+        `Prefer specific live listings with a link; when you can only find a category (for example "Excel dashboard gigs on Upwork"), link to the search page for it. ` +
+        `Never invent a listing. Be honest about what pays in India: give pay in INR (convert USD at about 85 INR) as a realistic range. ` +
+        `Skip anything that asks for an upfront fee, task-based "earn from home" schemes, crypto or MLM. ` +
+        `Rank by how likely they are to get it and how much it adds. fit is 0-100.\n\n` +
+        "Answer with one JSON object only, in a ```json block, shaped like: " +
+        `{"gigs":[{"title":"","platform":"","url":"https://...","kind":"gig|part-time|project|tutoring|local","pay_low":0,"pay_high":0,"pay_per":"hour|project|month|task","hours_week":0,"fit":0,"why":"one line on why it fits them","first_step":"one concrete first step","posted":"date or empty"}],"tips":["2 to 4 short tips for their profile"],"note":"one line"}` +
+        ` with 6 to 10 gigs.`;
+      const clean = (r, mode, sources, by) => ({
+        mode, by, sources: (sources || []).filter((s) => /^https:\/\//.test(s.url)).slice(0, 10),
+        tips: (Array.isArray(r?.tips) ? r.tips : []).map((t) => cut(t, 200)).filter(Boolean).slice(0, 5), note: cut(r?.note, 240),
+        gigs: (Array.isArray(r?.gigs) ? r.gigs : []).slice(0, 12).map((g) => ({
+          title: cut(g.title, 120), platform: cut(g.platform, 60), url: /^https:\/\/[^\s"'<>]+$/.test(String(g.url || "")) ? String(g.url).slice(0, 500) : "",
+          kind: cut(g.kind, 20), pay_low: Math.max(0, +g.pay_low || 0), pay_high: Math.max(0, +g.pay_high || 0), pay_per: cut(g.pay_per, 10),
+          hours_week: Math.max(0, +g.hours_week || 0), fit: Math.max(0, Math.min(100, Math.round(+g.fit || 0))), why: cut(g.why, 240), first_step: cut(g.first_step, 240), posted: cut(g.posted, 30),
+        })).filter((g) => g.title),
+      });
+      try {
+        const r = await searchJson(ask1);
+        return json(clean(r.data, "search", r.sources, r.by));
+      } catch (e) {
+        if (e?.status === 422) throw e;
+        console.warn("gig search fell back to ideas:", e?.message);
+        const r = await ask(ask1.replace("Search the web (", "Without searching, suggest the best gig types and where to find them (") + " Use an empty url.", SCHEMA.gigs, "low");
+        return json(clean(r, "ideas", [], "AI suggestions (no live search)"));
+      }
     }
     return json({ error: "Unknown task." }, 400);
   } catch (e) {

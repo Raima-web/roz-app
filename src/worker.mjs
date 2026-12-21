@@ -6,13 +6,14 @@ import ai from "./api/ai.mjs";
 import config from "./api/config.mjs";
 import icons from "./api/icons.mjs";
 import ipos from "./api/ipos.mjs";
+import log from "./api/log.mjs";
 import notify from "./api/notify.mjs";
 import prices from "./api/prices.mjs";
 import { runReminders } from "./lib/reminders.mjs";
 import { refreshIposIfStale } from "./lib/ipo-refresh.mjs";
 
 const ROUTES = {
-  "/api/admin": admin, "/api/ai": ai, "/api/config": config, "/api/ipos": ipos,
+  "/api/admin": admin, "/api/ai": ai, "/api/config": config, "/api/ipos": ipos, "/api/log": log,
   "/api/notify": notify, "/api/prices": prices, "/icons/192.png": icons, "/icons/512.png": icons,
 };
 

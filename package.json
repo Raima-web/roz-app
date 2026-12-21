@@ -4,13 +4,16 @@
   "type": "module",
   "scripts": {
     "deploy": "wrangler deploy",
-    "dev": "wrangler dev"
+    "dev": "wrangler dev",
+    "test": "node tests/smoke.mjs",
+    "check": "node --check src/worker.mjs && for f in public/js/*.js src/api/*.mjs src/lib/*.mjs; do node --check $f || exit 1; done"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
     "@supabase/supabase-js": "^2.120.0"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.0.0",
+    "playwright-core": "^1.50.0"
   }
 }

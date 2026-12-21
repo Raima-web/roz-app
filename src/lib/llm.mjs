@@ -91,3 +91,66 @@ async function askGemini(content, schema) {
   }
   throw new AiError("Gemini did not accept the request.", 502);
 }
+
+// ---- Web search, free first (used by the freelance gig finder and the IPO list) ----
+// Gemini's free tier includes Google Search grounding on some models (Google lists 500 grounded requests a day on
+// gemini-2.5-flash and -flash-lite). Roz tries GEMINI_SEARCH_MODEL, then gemini-2.5-flash, then your GEMINI_MODEL,
+// then Claude with web search when ANTHROPIC_API_KEY is set. Returns { data, sources, by } or throws AiError.
+export const searchReady = () => hasGemini() || hasClaude();
+
+function pickJsonText(text) {
+  const m = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const s = m ? m[1] : text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
+  return JSON.parse(s);
+}
+
+async function searchGemini(prompt, model) {
+  const base = (process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com").replace(/\/$/, "");
+  const res = await fetch(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY.trim() },
+    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.3 } }),
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new AiError(j?.error?.message || `Gemini error ${res.status}`, res.status === 429 ? 429 : res.status === 400 || res.status === 404 ? 400 : 502);
+  const cand = j?.candidates?.[0];
+  if (!cand || cand.finishReason === "SAFETY" || cand.finishReason === "PROHIBITED_CONTENT") throw new AiError("The AI could not help with this one.", 422);
+  const text = (cand.content?.parts || []).map((p) => p.text || "").join("");
+  const sources = (cand.groundingMetadata?.groundingChunks || []).map((c) => c.web).filter(Boolean).map((w) => ({ title: w.title || "", url: w.uri || "" })).slice(0, 12);
+  if (!sources.length && !cand.groundingMetadata?.webSearchQueries?.length) throw new AiError("Gemini did not search the web.", 400);
+  return { data: pickJsonText(text), sources, by: "Google Gemini with Google Search (" + model + ")" };
+}
+
+async function searchClaude(prompt) {
+  const messages = [{ role: "user", content: prompt }];
+  let container;
+  for (let turn = 0; turn < 4; turn++) {
+    const res = await claude().beta.messages.create({
+      model: CLAUDE_MODEL, max_tokens: 12000, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+      output_config: { effort: "low" }, tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 8 }], messages,
+      ...(container ? { container } : {}),
+    });
+    if (res.container?.id) container = res.container.id;
+    if (res.stop_reason === "refusal") throw new AiError("The AI could not help with this one.", 422);
+    if (res.stop_reason === "pause_turn") { messages.push({ role: "assistant", content: res.content }); continue; }
+    const text = res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n");
+    return { data: pickJsonText(text), sources: [], by: "Claude with web search" };
+  }
+  throw new AiError("The search took too long.", 504);
+}
+
+export async function searchJson(prompt) {
+  const tries = [];
+  if (hasGemini()) {
+    const models = [...new Set([(process.env.GEMINI_SEARCH_MODEL || "").trim(), "gemini-2.5-flash", "gemini-2.5-flash-lite", geminiModel()].filter(Boolean))];
+    for (const m of models) tries.push(() => searchGemini(prompt, m));
+  }
+  if (hasClaude()) tries.push(() => searchClaude(prompt));
+  if (!tries.length) throw new AiError("AI is not set up yet. Add GEMINI_API_KEY (free) in Cloudflare.", 503);
+  let last;
+  for (const t of tries) {
+    try { return await t(); } catch (e) { last = e; console.warn("search failed:", e?.status || "", e?.message || e); if (e?.status === 422) throw e; }
+  }
+  if (last?.status === 429) throw new AiError("The free AI search limit for today is used up. Try again tomorrow.", 429);
+  throw new AiError("Web search is not available right now.", 502);
+}
