@@ -285,13 +285,100 @@ body.kb nav{display:none}
  .trio div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
  .trio b{display:inline;text-align:right;margin-left:auto}
 }
+
+/* ===== 2026-12-21 phone fit + calm polish ===== */
+:root{--sage:#6b8f65;--sage-soft:#e4ebdf;--shadow:0 1px 2px rgba(60,50,30,.04),0 8px 24px rgba(60,50,30,.05)}
+body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased}
+.top{padding-top:calc(18px + env(safe-area-inset-top))}
+main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.pan{box-shadow:var(--shadow)}
+section[data-v]>.pan+.pan,section[data-v]>.pan+.grid,section[data-v]>.grid+.pan,section[data-v]>.grid+.grid{margin-top:16px}
+.grid>.pan,.goals>*{min-width:0}
+h2{line-height:1.2}
+.lbl.cap{letter-spacing:.14em}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px rgba(107,143,101,.18)}
+button{transition:background-color .15s,filter .15s,transform .1s}
+button:active{transform:scale(.98)}
+.chips button{border:1px solid transparent}.chips button:hover{border-color:var(--line)}
+.row{gap:8px 12px}
+.x{border-radius:10px}.x:hover{background:var(--pan2);color:var(--ink)}
+.flex>h2,.flex>h3{min-width:0}
+/* amount label + calculator lines up with the other labels */
+label[for=tAmt]>span{min-height:22px}
+#tCalc{min-height:22px!important;height:22px;line-height:20px!important}
+/* water card */
+#wGoal{margin-left:6px;white-space:nowrap}
+/* every pop-up fits on the screen and scrolls inside */
+.modal{padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));overflow:auto;-webkit-overflow-scrolling:touch}
+.modal>div{max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+/* bottom bar: main tabs + a More menu on phones and tablets */
+.nav-more{display:contents}
+.nav-more-btn{display:none}
+@media(max-width:820px){
+ nav{overflow:visible;padding:6px max(6px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-right));gap:2px}
+ nav>a,.nav-more-btn{flex:1 1 0;min-width:0;display:grid;justify-items:center;align-content:center;gap:3px;padding:7px 2px;min-height:56px;border-radius:14px;font:600 11.5px/1.1 "Nunito Sans",sans-serif;color:var(--mut);background:transparent;letter-spacing:0}
+ .nav-more-btn:hover{filter:none;color:var(--ink)}
+ .nav-more-btn.on,nav.open .nav-more-btn{color:var(--blue);font-weight:800}
+ nav>a.on svg,.nav-more-btn.on svg{stroke-width:2}
+ nav>a.on::after,.nav-more-btn.on::after{content:"";width:18px;height:3px;border-radius:3px;background:var(--blue);margin-top:1px}
+ .nav-more{display:none;position:absolute;right:max(10px,env(safe-area-inset-right));bottom:calc(100% + 8px);width:min(320px,calc(100vw - 20px));background:var(--pan);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 50px rgba(46,58,47,.18);padding:8px;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ nav.open .nav-more{display:grid}
+ .nav-more a{display:grid;justify-items:center;gap:4px;padding:12px 4px;min-height:64px;border-radius:14px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
+ .nav-more a:hover{background:var(--pan2)}
+ .nav-more a.on{background:var(--sage-soft);color:var(--blue);font-weight:800}
+ .nav-more a[hidden]{display:none}
+ nav svg,.nav-more-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+ nav a span,.nav-more-btn span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:600px){
+ .top{padding:calc(14px + env(safe-area-inset-top)) 14px 2px;gap:10px;align-items:center}
+ .tag{letter-spacing:.12em;line-height:1.35}
+ main{padding-top:10px}
+ h2{font-size:19px}
+ .pan{padding:16px}
+ .hero>.pan:first-child .big{font-size:clamp(34px,11vw,48px);letter-spacing:-1.2px;overflow-wrap:anywhere}
+ .tcard b{font-size:22px;overflow-wrap:anywhere;text-align:right}
+ /* list rows: name on the left, amount and buttons stacked on the right */
+ .row{display:grid;grid-template-columns:minmax(min(52%,150px),1fr) minmax(0,max-content);gap:2px 10px;align-items:start}
+ .row .amt small,.row>:nth-child(2) small{white-space:normal;overflow-wrap:anywhere}
+ .row>:first-child{overflow-wrap:break-word}
+ .row>:first-child{grid-row:1/span 2;flex:none}
+ .row>:nth-child(2){grid-column:2;justify-self:end;text-align:right}
+ .row>:nth-child(n+3){grid-column:2;justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0}
+ .row>:nth-child(n+4){grid-column:1/-1}
+ .row .x{min-height:34px;padding:4px 8px;font-size:13px}
+ .items .row{display:flex;flex-wrap:wrap}
+ .items .row>:first-child{grid-row:auto;flex:1 1 100%}
+ .items .row>:nth-child(n+2){grid-column:auto;justify-self:auto}
+ /* water: number on top, three equal buttons under it */
+ #wNow+#wGoal{display:inline}
+ [data-v=move]>.pan:first-child>.flex+.flex>div:first-child{flex:1 1 100%!important}
+ #wNow{white-space:nowrap}
+ [data-v=move]>.pan:first-child>.flex+.flex>button{flex:1 1 0;padding-left:6px;padding-right:6px}
+ /* filter bars: fields share the row evenly */
+ .flex>label[style*="width:auto"]{flex:1 1 140px;width:auto}
+ .flex>h2+.sp,.flex>h3+.sp{flex-basis:auto}
+ .hbar{grid-template-columns:minmax(70px,34%) minmax(0,1fr) auto;gap:8px}
+ .week{grid-template-columns:58px repeat(7,minmax(0,1fr));gap:4px}
+ .mbar,.mlab{gap:3px}
+ .gstats{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+ .modal{place-items:end center;padding:8px 8px max(8px,env(safe-area-inset-bottom))}
+ .modal>div{border-radius:22px;padding:18px;max-height:calc(100dvh - 16px)}
+ #toast{left:12px;right:12px;transform:none;max-width:none;justify-content:space-between}
+}
+@media(max-width:380px){
+ .tag{display:none}
+ nav>a,.nav-more-btn{font-size:10.5px}
+ .qrow{gap:8px}
+ .trio b{font-size:14px}
+}
 </style>
 </head>
 <body>
 <header>
   <div class="top"><div class="brand"><div class="logo">roz<b>.</b></div><div class="tag">Money, food and movement, every day</div></div><span class="offline" id="offChip" hidden>Offline</span><button type="button" class="sm" id="installBtn" hidden>Install app</button><div class="whoChip" id="whoBox" hidden><span class="av" id="whoAv"></span><span id="who"></span><button type="button" class="ghost sm" id="switchBtn">Sign out</button></div></div>
   <nav id="nav" hidden>
-    <a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg><span>Today</span></a><a href="#money"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg><span>Money</span></a><a href="#food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16a8 8 0 0 1-16 0zM9 8c0-1.5 1-2 1-3.5M13 8c0-1.5 1-2 1-3.5"/></svg><span>Food</span></a><a href="#move"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 3 3v3M9 12l3-4 3 2.5 3 .5M12 8l-1.5 4.5"/></svg><span>Move</span></a><a href="#invest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 12 12 21 4 12z"/><path d="M12 8v8M8 12h8"/></svg><span>Invest</span></a><a href="#loans"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 9.5h18M7 14.5h4"/></svg><span>Loans</span></a><a href="#reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Reports</span></a><a href="#goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg><span>Profile</span></a><a href="#admin" id="adminLink" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg><span>Admin</span></a>
+    <a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg><span>Today</span></a><a href="#money"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg><span>Money</span></a><a href="#food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16a8 8 0 0 1-16 0zM9 8c0-1.5 1-2 1-3.5M13 8c0-1.5 1-2 1-3.5"/></svg><span>Food</span></a><a href="#move"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 3 3v3M9 12l3-4 3 2.5 3 .5M12 8l-1.5 4.5"/></svg><span>Move</span></a><button type="button" id="moreBtn" class="nav-more-btn" aria-expanded="false" aria-controls="navMore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg><span>More</span></button><div class="nav-more" id="navMore"><a href="#invest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 12 12 21 4 12z"/><path d="M12 8v8M8 12h8"/></svg><span>Invest</span></a><a href="#loans"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 9.5h18M7 14.5h4"/></svg><span>Loans</span></a><a href="#reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Reports</span></a><a href="#goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg><span>Profile</span></a><a href="#admin" id="adminLink" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg><span>Admin</span></a></div>
   </nav>
 </header>
 <main>
@@ -897,9 +984,13 @@ function needed(){const t=ymOf(today());return[...new Set([t,prevYm(t),prevYm(pr
 const VIEWS=['today','money','food','move','invest','loans','reports','goals','admin'];
 function route(){let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';if(v==='admin'&&S.prof.role!=='superadmin')v='today';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v&&!!S.pid));
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));$('#moreBtn').classList.toggle('on',!!$('#navMore a.on'));navMore(false);
   $('#nav').hidden=!S.pid;$('#adminLink').hidden=S.prof.role!=='superadmin';S.view=v;if(v==='reports'&&S.pid)loadYear();if(v==='admin'&&S.pid)loadUsers();if(v==='invest'&&S.pid){refreshPrices(false);if(!S.ipo||Date.now()-(S.ipoAt||0)>30*60e3){S.ipoAt=Date.now();S.ipoTries=0;loadIpos()}}render()}
 addEventListener('hashchange',route);
+function navMore(open){$('#nav').classList.toggle('open',open);$('#moreBtn').setAttribute('aria-expanded',open?'true':'false')}
+$('#moreBtn').addEventListener('click',e=>{e.stopPropagation();navMore(!$('#nav').classList.contains('open'))});
+document.addEventListener('click',e=>{if($('#nav').classList.contains('open')&&!e.target.closest('#navMore'))navMore(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')navMore(false)});
 document.querySelector('.qrow').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const k=b.dataset.q;
   const go=(h,f)=>{location.hash=h;setTimeout(f,60)};
   if(k==='exp'||k==='inc'||k==='sav')go('#money',()=>{const t=document.querySelector('#tTypeSeg [data-t="'+k+'"]');if(t)t.click();const a=$('#tAmt');a.scrollIntoView({block:'center'});a.focus()});
