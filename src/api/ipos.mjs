@@ -23,6 +23,6 @@ export default async (req) => {
     updatedAt: row?.updated_at || null,
     refreshing: busy || (!ipos.length && !!process.env.ANTHROPIC_API_KEY),
     note: d.note || "",
-    problem: d.lastError || (process.env.ANTHROPIC_API_KEY ? "" : "The IPO list needs the ANTHROPIC_API_KEY secret in Cloudflare."),
+    problem: d.lastError || (process.env.ANTHROPIC_API_KEY ? "" : "The IPO list needs a Claude key (ANTHROPIC_API_KEY in Cloudflare), because it searches the web. Google's free AI does not include web search."),
   });
 };

@@ -1,11 +1,8 @@
 // Calorie estimates from a meal photo or a meal name, and reading a pasted bank SMS.
-// Only signed-in users can call it; the Anthropic API key stays on the server.
-import Anthropic from "@anthropic-ai/sdk";
+// Only signed-in users can call it; the AI keys (Gemini, Claude) stay on the server.
+import { AiError, aiReady, askJson } from "../lib/llm.mjs";
 import { adminClient, caller, json } from "../lib/supa.mjs";
 
-let _client; // made on first use, after the secrets are loaded
-const client = { get beta() { return (_client ||= new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })).beta; } };
-const MODEL = "claude-opus-5-5";
 
 const CATEGORIES = [
   "food", "grocery", "shop", "outing", "travel", "bills", "subs", "health", "care", "edu", "emi", "gift", "family", "other",
@@ -54,28 +51,22 @@ const SCHEMA = {
     },
   }),
   sectors: obj({ items: { type: "array", items: obj({ name: { type: "string" }, sector: { type: "string" } }) } }),
+  mealAsk: obj({
+    items: {
+      type: "array",
+      items: obj({ name: { type: "string" }, qty: { type: "string" }, question: { type: "string" }, options: { type: "array", items: { type: "string" } } }),
+    },
+  }),
   estimate: obj({
     kcal: { type: "number" }, protein_g: { type: "number" }, carbs_g: { type: "number" }, fat_g: { type: "number" },
   }),
 };
 
-async function ask(content, schema, effort) {
-  const res = await client.beta.messages.create({
-    model: MODEL,
-    max_tokens: 16000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    output_config: { effort, format: { type: "json_schema", schema } },
-    messages: [{ role: "user", content }],
-  });
-  if (res.stop_reason === "refusal") throw Object.assign(new Error("The AI could not help with this one."), { status: 422 });
-  const text = res.content.filter((b) => b.type === "text").map((b) => b.text).join("");
-  return JSON.parse(text);
-}
+const ask = (content, schema, effort) => askJson(content, schema, effort);
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "Use POST." }, 405);
-  if (!process.env.ANTHROPIC_API_KEY) return json({ error: "AI is not set up yet (ANTHROPIC_API_KEY missing)." }, 503);
+  if (!aiReady()) return json({ error: "AI is not set up yet. Add GEMINI_API_KEY (free) or ANTHROPIC_API_KEY in Cloudflare." }, 503);
   let sb;
   try { sb = adminClient(); } catch (e) { return json({ error: e.message }, 500); }
   if (!(await caller(req, sb))) return json({ error: "Please sign in again." }, 401);
@@ -108,6 +99,30 @@ export default async (req) => {
         `savings ids are sip, fd, stocks, gold, ppf, insurance, emergency, other_sav. ` +
         `merchant is the app or shop's common name (Swiggy, Blinkit, Amazon). date is YYYY-MM-DD. If no amount is found use 0.\n\nMessage:\n"""${text}"""`,
         SCHEMA.sms, "low"));
+    }
+    if (body.task === "meal_ask") {
+      const text = String(body.text || "").slice(0, 400);
+      if (!text) return json({ error: "Type what you ate first." }, 400);
+      return json(await ask(
+        `A person in India typed what they ate: """${text}""". Split it into separate food or drink items, keeping the amount they typed (or "1 serving" if none). ` +
+        `For packaged or branded items where the brand changes the calories a lot (instant noodles, biscuits, chips, namkeen, bread, chocolate, ice cream, soft drinks, juice, ` +
+        `protein bars or shakes, breakfast cereal, ready-to-eat meals, packaged milk, curd or paneer, or food from a restaurant chain), ask which brand: ` +
+        `set question to a short question like "Which brand of noodles?" and options to 3 to 6 common Indian brands or variants. ` +
+        `If the person already named the brand, or the item is home-cooked or fresh (roti, dal, rice, sabzi, fruit, eggs, chai made at home), set question to "" and options to [].`,
+        SCHEMA.mealAsk, "low"));
+    }
+    if (body.task === "meal_calc") {
+      const items = (Array.isArray(body.items) ? body.items : []).slice(0, 20)
+        .map((i) => ({ name: String(i?.name || "").slice(0, 80), qty: String(i?.qty || "").slice(0, 40), brand: String(i?.brand || "").slice(0, 60) }))
+        .filter((i) => i.name);
+      if (!items.length) return json({ error: "Type what you ate first." }, 400);
+      return json(await ask(
+        "You are a nutritionist who knows Indian and international food well. Estimate calories and macros for each item the person ate, " +
+        "using the amount given. When a brand is given, use that brand's Indian nutrition label (per pack or per serving as sold in India). " +
+        "When brand is \"homemade\" or empty, use a typical Indian home recipe and be realistic about oil and ghee. Give a low-high calorie range for each item, " +
+        "and describe the portion in Indian household measures. Use tip for one short helpful note.\n\nItems:\n" +
+        items.map((i, n) => `${n + 1}. ${i.name} — amount: ${i.qty || "1 serving"}${i.brand ? ` — brand: ${i.brand}` : ""}`).join("\n"),
+        SCHEMA.photo, "low"));
     }
     if (body.task === "estimate") {
       const text = String(body.text || "").slice(0, 300);
@@ -160,11 +175,10 @@ export default async (req) => {
     }
     return json({ error: "Unknown task." }, 400);
   } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) return json({ error: "Too many requests. Try again in a minute." }, 429);
-    if (e instanceof Anthropic.APIError) { console.error(e); return json({ error: "The AI service had a problem. Try again." }, 502); }
+    if (e instanceof AiError) return json({ error: e.message }, e.status || 502);
     console.error(e);
     return json({ error: e?.message || "Something went wrong." }, e?.status || 500);
   }
 };
 
-export const config = { path: "/api/ai" };
+

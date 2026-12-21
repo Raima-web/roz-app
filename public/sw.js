@@ -1,5 +1,5 @@
 // Roz service worker: lets the app open without internet and shows reminder notifications.
-const CACHE = "roz-v3";
+const CACHE = "roz-v6";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/192.png", "/icons/512.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"];
 

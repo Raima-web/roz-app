@@ -15,18 +15,24 @@ export async function runReminders() {
   const byUser = new Map();
   for (const s of subs || []) byUser.set(s.user_id, [...(byUser.get(s.user_id) || []), s]);
   for (const [uid, list] of byUser) {
-    const [{ data: bills }, { count: txN }, { count: mealN }] = await Promise.all([
+    const [{ data: bills }, { count: txN }, { count: mealN }, { data: loans }] = await Promise.all([
       sb.from("recurring").select("name,amount,next_due,type").eq("user_id", uid).eq("active", true).eq("remind", true).gte("next_due", date).lte("next_due", tomorrow),
       sb.from("transactions").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("date", date),
       sb.from("meals").select("id", { count: "exact", head: true }).eq("user_id", uid).eq("date", date),
+      // Loans tab: card bills and EMIs that are not on auto-debit. Gives no rows if the loans table is not set up yet.
+      sb.from("loans").select("name,kind,emi,outstanding,next_due,auto_emi").eq("user_id", uid).eq("status", "active").gt("outstanding", 0).gte("next_due", date).lte("next_due", tomorrow),
     ]);
     const due = (bills || []).filter((b) => b.type === "exp").map((b) => `${b.name} ${inr(b.amount)} ${b.next_due === date ? "today" : "tomorrow"}`);
+    for (const l of loans || []) {
+      if (l.kind !== "card" && l.auto_emi) continue;
+      due.push(`${l.name} ${inr(l.kind === "card" ? +l.outstanding : +l.emi)} ${l.next_due === date ? "today" : "tomorrow"}`);
+    }
     const logged = (txN || 0) + (mealN || 0);
     const body = [
       logged ? `You've logged ${logged} thing${logged === 1 ? "" : "s"} today. Anything else to add?` : "You haven't logged anything today. Add your spends, meals and steps.",
       due.length ? "Due: " + due.join(", ") + "." : "",
     ].filter(Boolean).join(" ");
-    await sendAll(sb, list, { title: "Roz", body, url: due.length ? "/#money" : "/#today", tag: "daily" });
+    await sendAll(sb, list, { title: "Roz", body, url: (loans || []).length ? "/#loans" : due.length ? "/#money" : "/#today", tag: "daily" });
   }
 }
 
