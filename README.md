@@ -55,6 +55,25 @@ Roz tracks money, meals, steps and investments. Your data stays in Supabase. Clo
 Track credit cards, personal loans and home loans (such as LIC Housing Finance) in their own tab: what is left, EMIs, months left, debt-free date, interest still to pay, card bills and minimum due, a pay-off-faster calculator, and home loan interest and principal paid this financial year.
 Before using it, run `supabase/update-3-loans.sql` once in Supabase > SQL Editor (safe to run again). `schema.sql` already includes it for new projects.
 
+## Update 5 (21 Dec 2026): made for you (60 personal ideas)
+Still manual entry only. Start in **Profile > About you** (name, payday, city, body, wake-up time, quiet hours, coach style, colour and font).
+- **Today:** greeting by name with money left today, focus mode (hides the money numbers), Customise (choose, hide and order cards; a separate weekday and weekend layout), morning and night check-in with an intention and a gratitude line, payday cycle, step goal that adapts, weather tips, bedtime from wake-up time, suggestions, to-do, weekly challenges, ideal day score, savings jar, level and XP with streak freezes, dream goals with photos, debt-free countdown, birthdays with gift budget, on this day, Monday plan and Sunday review, month and year story, family step race, share my day on WhatsApp, medicines.
+- **Money:** Earn more is now right under the month plan. Your own categories, need or want on each spend, UPI app, round-ups, worth-it check, price memory, auto-fill from your history, can I afford it, cash wallet, festival planning, family profiles with pocket money.
+- **Food:** my foods (your own Indian food list, logged by amount), fasting tracker (16:8, Ekadashi, Navratri, Roza, Karva Chauth). **Move:** private cycle tracker (off until you switch it on in Profile). **Invest:** gold and silver rates with your grams. **Reports:** your patterns, money personality, life timeline.
+- **Reminders** (if on): medicines at their hour, birthdays the day before, bills due before payday, a 4 PM water and walk nudge, money friends owe you, and nothing in your quiet hours except medicines.
+- **AI coach** follows your style (friendly, strict, funny, Hinglish) and knows what you put in About you. Freelance finder learns from the gigs you save or drop.
+
+### Do these once
+1. **Supabase > SQL Editor:** if you have not run `supabase/update-4-life.sql` yet, run it first. Then paste everything from `supabase/update-5-personal.sql`, click **Run**. Safe to run again.
+2. Upload the files to GitHub as before (all of `public`, `src`, `supabase`, `tests`). Cloudflare deploys by itself.
+3. Optional: the gold rate adds India's 15% import duty (since 13 May 2026) and 3% GST to the world price. If the duty changes, add a Cloudflare variable `METAL_DUTY` (for example `0.06`).
+
+### What a website can't do
+- It can't notice you sitting still or read your steps, so the water and walk nudge goes out at 4 PM if nothing is logged that day.
+- Meal photos are not kept (only the calories), so the year story uses your numbers, not photos.
+- Home-screen widgets are not possible for a web app. You get icon shortcuts and a badge instead.
+- Reminders arrive at the start of the hour (a medicine at 08:30 is reminded at 08:00).
+
 ## Update 4 (21 Dec 2026): 20 upgrades
 New in this version, all manual entry as before:
 - **Profile:** backup and restore (one file with everything), app lock with a PIN or fingerprint/face, 2-step sign-in with an authenticator app, look and language (warm dark mode, bigger text, Hindi).

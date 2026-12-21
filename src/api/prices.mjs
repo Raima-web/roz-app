@@ -92,6 +92,20 @@ export default async (req) => {
     } catch (e) { console.error("index", e.message); return json({ error: "Nifty 50 data is not available right now." }, 502); }
   }
 
+  if (body.action === "metals") {
+    // India gold and silver rate per gram, worked out from world futures prices (Yahoo GC=F, SI=F) and USD/INR.
+    // Adds import duty (15% on gold and silver since 13 May 2026; set METAL_DUTY to change it) and 3% GST.
+    try {
+      const v = await cached("metals", 30 * 60_000, async () => {
+        const q = async (sym) => { const d = await getJson(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1d&interval=1d`); const m = d?.chart?.result?.[0]?.meta; const p = Number(m?.regularMarketPrice); if (!isFinite(p) || p <= 0) throw new Error("no " + sym); return { p, t: m.regularMarketTime }; };
+        const [g, s, fx] = await Promise.all([q("GC=F"), q("SI=F"), q("INR=X")]);
+        const duty = Number(process.env.METAL_DUTY ?? 0.15), k = fx.p / 31.1035 * (1 + (isFinite(duty) ? duty : 0.15)) * 1.03;
+        return { gold24: Math.round(g.p * k), silver: Math.round(s.p * k * 100) / 100, usdinr: fx.p, at: new Date((g.t || Date.now() / 1000) * 1000).toISOString() };
+      });
+      return json(v);
+    } catch (e) { console.error("metals", e.message); return json({ error: "Gold and silver rates are not available right now." }, 502); }
+  }
+
   if (body.action === "search") {
     const q = String(body.q || "").trim().slice(0, 60);
     if (q.length < 2) return json({ results: [] });

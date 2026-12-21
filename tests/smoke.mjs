@@ -72,11 +72,15 @@ async function addData(page) {
   await page.waitForTimeout(800);
 }
 
-await run('phone-light', { width: 360, height: 760 }, 'light', addData);
-await run('phone-dark', { width: 390, height: 800 }, 'dark', addData);
-await run('desktop-light', { width: 1280, height: 900 }, 'light', addData);
-await run('desktop-dark', { width: 1280, height: 900 }, 'dark', addData);
-if (existsSync(join(ROOT, 'tests', 'features.mjs'))) failures += await (await import('./features.mjs')).default({ browser, base, fake, SHOTS });
+const ONLY = process.env.ONLY || ''; // e.g. ONLY=personal runs just that part
+if (!ONLY) {
+  await run('phone-light', { width: 360, height: 760 }, 'light', addData);
+  await run('phone-dark', { width: 390, height: 800 }, 'dark', addData);
+  await run('desktop-light', { width: 1280, height: 900 }, 'light', addData);
+  await run('desktop-dark', { width: 1280, height: 900 }, 'dark', addData);
+}
+if ((!ONLY || ONLY === 'features') && existsSync(join(ROOT, 'tests', 'features.mjs'))) failures += await (await import('./features.mjs')).default({ browser, base, fake, SHOTS });
+if ((!ONLY || ONLY === 'personal') && existsSync(join(ROOT, 'tests', 'personal.mjs'))) failures += await (await import('./personal.mjs')).default({ browser, base, fake, SHOTS });
 
 await browser.close();
 server.close();

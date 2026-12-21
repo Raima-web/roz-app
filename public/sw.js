@@ -1,7 +1,7 @@
 // Roz service worker: lets the app open without internet and shows reminder notifications.
-const CACHE = "roz-v7";
+const CACHE = "roz-v8";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/192.png", "/icons/512.png",
-  "/css/app.css?v=7", "/js/app.js?v=7", "/css/roz-x.css?v=7", "/js/x-core.js?v=7", "/js/x-safe.js?v=7", "/js/x-money.js?v=7", "/js/x-life.js?v=7", "/js/x-gigs.js?v=7", "/js/x-admin.js?v=7", "/js/x-lang.js?v=7",
+  "/css/app.css?v=8", "/js/app.js?v=8", "/css/roz-x.css?v=8", "/js/x-core.js?v=8", "/js/x-safe.js?v=8", "/js/x-money.js?v=8", "/js/x-life.js?v=8", "/js/x-gigs.js?v=8", "/js/x-admin.js?v=8", "/js/x-me.js?v=8", "/js/x-smart.js?v=8", "/js/x-fun.js?v=8", "/js/x-care.js?v=8", "/js/x-lang.js?v=8",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"];
 
 self.addEventListener("install", (e) => {

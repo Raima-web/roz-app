@@ -26,7 +26,10 @@
   let busy = false;
 
   function rEarn() {
-    const el = X.pan('money', 'xEarn', { wide: true });
+    let el = document.getElementById('xEarn');
+    if (!el) { el = document.createElement('div'); el.id = 'xEarn'; el.className = 'pan xearn'; el.style.marginBottom = '16px'; }
+    const plan = document.getElementById('planPan');
+    if (plan && el.previousElementSibling !== plan) plan.after(el); else if (!plan && !el.isConnected) X.pan('money', 'xEarnHolder').replaceWith(el);
     const p = X.goals().gig || {};
     if (!el.dataset.on) {
       el.dataset.on = 1;
@@ -71,7 +74,8 @@
     busy = true; $('#gfGo').disabled = true; $('#gfMsg').textContent = 'Searching the web for work that fits you… this takes about 20 to 40 seconds.';
     try {
       X.saveGoals({ gig: prof }).catch(() => {});
-      const r = await R.ai('gigs', { profile: prof });
+      const mine = X.of('gig'), pick = (st) => mine.filter((g) => st.includes(g.status)).map((g) => g.title).slice(-8);
+      const r = await R.ai('gigs', { profile: prof, liked: pick(['saved', 'applied', 'talking', 'won']), dropped: pick(['lost', 'dropped', 'no']) });
       S.gigs = { ...r, at: new Date().toISOString(), q: prof.skills || prof.work };
       localStorage.setItem(cacheKey(), JSON.stringify(S.gigs));
       $('#gfMsg').textContent = r.gigs?.length ? '' : 'Nothing good came up. Add more skills or allow work from anywhere, and try again.';

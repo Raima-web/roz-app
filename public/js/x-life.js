@@ -1,4 +1,4 @@
-/* Roz add-ons, part 4: health and habits.
+/* Roz add-ons, part 4: health and habits. Also 48 morning and night check-in, 50 gratitude line.
    5 Weight, waist and sleep log over time · 11 Habits and streaks · 12 Mood and energy, with what they say about
    your spending · 13 Meal templates (your usual meals in one tap) */
 (function () {
@@ -32,7 +32,9 @@
         <div><span class="lbl">Energy</span><div class="chips" id="ciEnergy">${[1, 2, 3, 4, 5].map((v) => `<button type="button" data-v="${v}">${v}</button>`).join('')}</div></div>
         <label class="xsleep"><span class="lbl">Slept (hours)</span><input id="ciSleep" type="number" min="0" max="16" step="0.5" inputmode="decimal" placeholder="7.5"></label></div>
         <div style="margin-top:12px"><div class="flex"><span class="lbl">Habits</span><span class="sp"></span><button type="button" class="ghost sm" id="ciHabEdit">Edit habits</button></div><div class="chips xhabits" id="ciHab"></div></div>
-        <label style="display:block;margin-top:10px"><span class="lbl">Note</span><input id="ciNote" maxlength="200" placeholder="How was today?"></label>
+        <div class="xci2"><label id="ciIntL"><span class="lbl">Today I want to…</span><input id="ciInt" maxlength="120" placeholder="Finish the report, walk 30 min"></label>
+        <label id="ciGratL"><span class="lbl">One thing I'm grateful for</span><input id="ciGrat" maxlength="160" placeholder="Chai with Mom"></label>
+        <label id="ciNoteL"><span class="lbl">Note</span><input id="ciNote" maxlength="200" placeholder="How was today?"></label></div>
         <div id="ciStreaks" style="margin-top:12px"></div>`;
       $('#ciDate').value = T(); $('#ciDate').max = T();
       $('#ciDate').onchange = () => { ciDate = $('#ciDate').value || T(); fillCheckin(); };
@@ -49,6 +51,8 @@
       let t1, t2;
       $('#ciSleep').addEventListener('input', () => { clearTimeout(t1); t1 = setTimeout(() => { const v = $('#ciSleep').value; saveDay(ciDate || T(), { sleep: v === '' ? null : Math.min(16, Math.max(0, +v)) }).catch(() => {}); }, 900); });
       $('#ciNote').addEventListener('input', () => { clearTimeout(t2); t2 = setTimeout(() => saveDay(ciDate || T(), { note: $('#ciNote').value.trim().slice(0, 200) }).catch(() => {}), 1200); });
+      const t3 = {};
+      for (const [sel, key, max] of [['#ciGrat', 'grat', 160], ['#ciInt', 'intent', 120]]) $(sel).addEventListener('input', () => { clearTimeout(t3[key]); t3[key] = setTimeout(() => saveDay(ciDate || T(), { [key]: $(sel).value.trim().slice(0, max) }).catch(() => {}), 1200); });
       $('#ciHabEdit').onclick = editHabits;
     }
     fillCheckin();
@@ -60,6 +64,11 @@
     document.querySelectorAll('#ciEnergy button').forEach((b) => b.classList.toggle('on', String(day.energy) === b.dataset.v));
     if (document.activeElement !== $('#ciSleep')) $('#ciSleep').value = day.sleep ?? '';
     if (document.activeElement !== $('#ciNote')) $('#ciNote').value = day.note || '';
+    if (document.activeElement !== $('#ciGrat')) $('#ciGrat').value = day.grat || '';
+    if (document.activeElement !== $('#ciInt')) $('#ciInt').value = day.intent || '';
+    const hr = new Date().getHours(), morning = d === T() && hr < 12, night = d !== T() || hr >= 18;
+    const h3 = document.querySelector('#xCheck .xh h3'); if (h3) h3.textContent = d !== T() ? 'Check-in for ' + R.nice(d) : morning ? 'Morning check-in ☀️' : night ? 'Night check-in 🌙' : 'Daily check-in';
+    const box = document.querySelector('#xCheck .xci2'); if (box) box.classList.toggle('am', morning);
     $('#ciHab').innerHTML = hs.length ? hs.map((h) => `<button type="button" data-h="${esc(h.id)}" class="${day.hab?.[h.id] ? 'on' : ''}">${esc(h.name)}</button>`).join('') : '<span class="note">Add a few small habits to tick off each day.</span>';
     const days = [...Array(14)].map((_, i) => R.addDays(T(), i - 13));
     $('#ciStreaks').innerHTML = hs.length ? '<div class="xstreaks">' + hs.map((h) => { const s = streak(h.id); return `<div class="xst"><span>${esc(h.name)}</span><span class="xdots14">${days.map((dd) => `<i class="${dayOf(dd)?.hab?.[h.id] ? 'on' : ''}" title="${R.nice(dd)}"></i>`).join('')}</span><b>${s ? '🔥 ' + s : '–'}</b></div>`; }).join('') + '</div>' : '';

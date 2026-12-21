@@ -119,3 +119,93 @@ html[data-theme=dark] a{color:var(--teal)}
 html[data-theme=dark] .see{color:var(--red)}
 html[data-theme=dark] svg text{fill:var(--mut)}
 html[data-theme=dark] img[alt="QR code to scan"]{background:#fff}
+
+/* ===== Update 5: personal ===== */
+/* accent colours (light, then dark) */
+html[data-accent=rose]:root{--blue:#b9747a;--sage:#b9747a;--sage-soft:#f4e4e2}
+html[data-accent=sand]:root{--blue:#a98552;--sage:#a98552;--sage-soft:#f1e8d6}
+html[data-accent=ocean]:root{--blue:#4f8a9a;--sage:#4f8a9a;--sage-soft:#dfecef}
+html[data-accent=lavender]:root{--blue:#8a7cb0;--sage:#8a7cb0;--sage-soft:#e9e5f3}
+html[data-theme=dark][data-accent=rose]:root{--blue:#dc9ca0;--sage:#dc9ca0;--sage-soft:#3d2d2e}
+html[data-theme=dark][data-accent=sand]:root{--blue:#d2b07c;--sage:#d2b07c;--sage-soft:#3a3326}
+html[data-theme=dark][data-accent=ocean]:root{--blue:#86bccb;--sage:#86bccb;--sage-soft:#24363b}
+html[data-theme=dark][data-accent=lavender]:root{--blue:#b3a6d9;--sage:#b3a6d9;--sage-soft:#312d40}
+/* fonts */
+html[data-font=rounded] body,html[data-font=rounded] h1,html[data-font=rounded] h2,html[data-font=rounded] h3,html[data-font=rounded] input,html[data-font=rounded] button,html[data-font=rounded] select{font-family:"Nunito Sans","Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif}
+html[data-font=serif] h1,html[data-font=serif] h2,html[data-font=serif] h3,html[data-font=serif] .big{font-family:Georgia,"Noto Serif","Times New Roman",serif;letter-spacing:0}
+html[data-font=system] body,html[data-font=system] h1,html[data-font=system] h2,html[data-font=system] h3,html[data-font=system] input,html[data-font=system] button,html[data-font=system] select{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+/* mood tint: a soft wash behind the page from today's mood */
+html[data-mood="1"] body{background:linear-gradient(#e9e6ee,transparent 420px),var(--bg)}
+html[data-mood="2"] body{background:linear-gradient(#ece8e2,transparent 420px),var(--bg)}
+html[data-mood="4"] body{background:linear-gradient(#e4ecdf,transparent 420px),var(--bg)}
+html[data-mood="5"] body{background:linear-gradient(#f3ead2,transparent 420px),var(--bg)}
+html[data-theme=dark][data-mood] body{background:var(--bg)}
+/* focus mode: money numbers on Today are softened until you tap them */
+html.xfocus section[data-v=today] .hero .big,html.xfocus section[data-v=today] .hero .trio b,html.xfocus section[data-v=today] .hero .bar,html.xfocus #xHelloSub>b{filter:blur(7px);transition:filter .2s;cursor:pointer}
+html.xfocus section[data-v=today] .hero .pan:hover .big,html.xfocus section[data-v=today] .hero .pan:hover .trio b,html.xfocus section[data-v=today] .hero .pan:hover .bar{filter:none}
+/* Today as a column so cards can be reordered */
+section[data-v=today].on{display:flex;flex-direction:column;gap:16px}
+section[data-v=today].on>*{margin-top:0!important;margin-bottom:0!important}
+section[data-v=today].on>:empty{display:none}
+.xhid{display:none!important}
+/* greeting line */
+.xhello{margin:4px 0 10px;line-height:1.6}
+.xhello .sm{margin-left:4px}
+/* check-in: intention, gratitude, note */
+.xci2{display:grid;gap:10px;margin-top:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.xci2 label{display:block}
+#ciIntL{order:3}.xci2.am #ciIntL{order:0}#ciGratL{order:1}#ciNoteL{order:2}
+@media(max-width:700px){.xci2{grid-template-columns:minmax(0,1fr)}}
+/* spend form extras */
+.xtxextra{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.xtxextra .seg{flex:0 1 auto}
+/* suggestions */
+.xsug{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.xsug:last-child{border-bottom:0}.xsug span{flex:1}
+/* needs vs wants and money habits */
+.xsplit{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.xnw{height:12px;border-radius:99px;background:var(--red);opacity:.85;overflow:hidden;margin:8px 0 4px}
+.xnw i{display:block;height:100%;background:var(--sage)}
+/* weekday bars */
+.xwk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:110px;align-items:end;margin:8px 0}
+.xwk>div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.xwk i{display:block;width:70%;background:var(--sage);border-radius:6px 6px 2px 2px;min-height:3px}
+.xwk span{font-size:12px;color:var(--mut)}
+/* dream goals */
+.xdreams{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));margin-top:8px}
+.xdream{position:relative;min-height:130px;border-radius:16px;background:var(--sage-soft) center/cover no-repeat;overflow:hidden;display:flex;align-items:flex-end}
+.xdream-in{width:100%;padding:10px 12px;background:linear-gradient(transparent,rgba(255,253,248,.95) 35%);display:flex;flex-direction:column;gap:2px}
+html[data-theme=dark] .xdream-in{background:linear-gradient(transparent,rgba(36,41,37,.95) 35%)}
+.xdream-in span{font-size:13px;color:var(--mut)}.xdream-in .bar{margin:6px 0 0;height:8px}.xdream-in .bar i{background:var(--sage)}
+.xdream-ph{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:var(--pan);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow)}
+/* countdown, rings, level, fasting */
+.xcount{display:flex;align-items:baseline;gap:10px;margin:8px 0}
+.xcount b{font:800 34px/1 Manrope,sans-serif;color:var(--sage)}
+.xring{--p:0;flex:0 0 auto;width:96px;height:96px;border-radius:50%;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--pan) 78%,transparent 80% 100%),conic-gradient(var(--sage) calc(var(--p)*1%),var(--pan2) 0)}
+.xring b{font:800 18px/1.1 Manrope,sans-serif}.xring small{font-size:11px;color:var(--mut)}
+.xlvl{flex:0 0 auto;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--sage-soft);color:var(--sage);font:800 22px Manrope,sans-serif}
+.xfast{display:flex;gap:16px;align-items:center}
+@media(max-width:420px){.xfast{flex-direction:column;align-items:flex-start}}
+/* savings jar */
+.xjar{width:72px;height:108px;flex:0 0 auto}
+.xjar-lid{fill:var(--yel);opacity:.7}.xjar-glass{fill:var(--pan2);stroke:var(--line);stroke-width:2}
+.xjar-water{fill:var(--sage);opacity:.75}
+@media(prefers-reduced-motion:no-preference){.xjar-water{animation:xwave 3s ease-in-out infinite alternate}}
+@keyframes xwave{to{transform:translateX(-10px)}}
+/* month story */
+.xstory{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.xslide{flex:0 0 min(78%,280px);scroll-snap-align:start;border-radius:18px;padding:18px;background:var(--sage-soft);display:flex;flex-direction:column;gap:6px;min-height:170px}
+.xslide b{font:800 26px/1.15 Manrope,sans-serif}.xse{font-size:30px}
+/* timeline */
+.xtl{display:flex;flex-direction:column;gap:2px;margin-top:8px;border-left:2px solid var(--line);margin-left:14px}
+.xtl>div{display:flex;gap:10px;align-items:center;padding:6px 0 6px 0;margin-left:-15px}
+.xtl>div>div{flex:1;display:flex;flex-direction:column}
+.xtl-e{width:28px;height:28px;border-radius:50%;background:var(--pan);border:2px solid var(--line);display:grid;place-items:center;font-size:14px;flex:0 0 auto}
+/* Earn more, now near the top of Money */
+.xearn{margin-bottom:16px}
+/* confetti */
+.xconfetti{position:fixed;inset:0;pointer-events:none;z-index:9999}
+/* empty cards stay out of the way on Today until they have something to show */
+section[data-v=today] .xquiet{display:none}
+.xtodo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
+.xtodo label{flex:1;min-width:0}.xtodo.done span{color:var(--mut);text-decoration:line-through}

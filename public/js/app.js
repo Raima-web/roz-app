@@ -55,11 +55,11 @@ let tt;function toast(t,btn,fn){$('#toastTxt').textContent=t;const b=$('#toastBt
 
 /* database: Supabase tables <-> the app's month view */
 const fromRow={
-  tx:r=>({t:r.type,amt:+r.amount,app:r.app,cat:r.category,mode:r.mode,d:r.date,note:r.note,ts:r.created_at,pot:r.pot||'spend',srcNote:r.source_note||''}),
+  tx:r=>({t:r.type,amt:+r.amount,app:r.app,cat:r.category,mode:r.mode,d:r.date,note:r.note,ts:r.created_at,pot:r.pot||'spend',srcNote:r.source_note||'',extra:r.extra||{}}),
   meals:r=>({d:r.date,m:r.meal,name:r.name,kcal:r.kcal,p:r.protein,c:r.carbs,f:r.fat,range:r.range,src:r.source,items:r.items,ts:r.created_at,order:r.order_tx||'',orderAmt:+(r.order_amount||0)}),
   runs:r=>({d:r.date,k:r.kind,km:+r.km,min:r.minutes,kcal:r.kcal,ts:r.created_at})};
 const toRow={
-  tx:(id,v)=>({id,user_id:S.uid,type:v.t,amount:v.amt,app:v.app||'',category:v.cat||'other',mode:v.mode||'',date:v.d,note:v.note||'',created_at:v.ts||new Date().toISOString(),pot:v.pot||'spend',source_note:v.srcNote||''}),
+  tx:(id,v)=>({id,user_id:S.uid,type:v.t,amount:v.amt,app:v.app||'',category:v.cat||'other',mode:v.mode||'',date:v.d,note:v.note||'',created_at:v.ts||new Date().toISOString(),pot:v.pot||'spend',source_note:v.srcNote||'',...(S.txExtraOk?{extra:v.extra||{}}:{})}),
   meals:(id,v)=>({id,user_id:S.uid,date:v.d,meal:v.m,name:v.name||'',kcal:v.kcal|0,protein:v.p|0,carbs:v.c|0,fat:v.f|0,range:v.range||'',source:v.src||'manual',items:v.items||[],created_at:v.ts||new Date().toISOString(),order_tx:v.order||'',order_amount:v.orderAmt||0}),
   runs:(id,v)=>({id,user_id:S.uid,date:v.d,kind:v.k,km:v.km||0,minutes:v.min|0,kcal:v.kcal|0,created_at:v.ts||new Date().toISOString()})};
 const TABLE={tx:'transactions',meals:'meals',runs:'activities'};
@@ -271,7 +271,7 @@ function autoCat(){const c=APPCAT[$('#tApp').value.trim().toLowerCase()];if(c&&S
   document.querySelectorAll('#tChips button').forEach(b=>b.classList.toggle('on',b.dataset.a===$('#tApp').value))}
 $('#tApp').addEventListener('input',autoCat);
 $('#mCat').innerHTML='<option value="">All</option>'+[...CATS,...INC,...SAV].map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
-function resetTx(){S.editing=null;$('#tAmt').value='';$('#tApp').value='';$('#tNote').value='';$('#tSrc').value='';if($('#tPot').options.length)$('#tPot').selectedIndex=0;potField();$('#tTitle')&&0;$('#txTitle').textContent='Add money entry';$('#tCancel').hidden=true;$('#tSave').textContent='Save';autoCat()}
+function resetTx(){S.editing=null;if(window.ROZX&&ROZX.resetTxExtra)ROZX.resetTxExtra();$('#tAmt').value='';$('#tApp').value='';$('#tNote').value='';$('#tSrc').value='';if($('#tPot').options.length)$('#tPot').selectedIndex=0;potField();$('#tTitle')&&0;$('#txTitle').textContent='Add money entry';$('#tCancel').hidden=true;$('#tSave').textContent='Save';autoCat()}
 $('#tCancel').onclick=resetTx;
 $('#tDate').addEventListener('input',()=>want(needed()));
 /* when a pot runs out, ask where the money comes from */
@@ -413,7 +413,7 @@ $('#iList').addEventListener('click',async e=>{const ed=e.target.closest('[data-
     S.inv=S.inv.filter(x=>x.id!==h.id);toast('Deleted');await snapDay();rInvest()}});
 
 /* ---------- phone app: install, offline saving, reminders ---------- */
-const APP_VERSION='21 Dec 2026 · 20 upgrades';
+const APP_VERSION='21 Dec 2026 · personal';
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
   addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),30*60e3)}).catch(e=>console.warn('sw',e)))}
@@ -802,13 +802,14 @@ $('#txForm').addEventListener('submit',async e=>{e.preventDefault();
   $('#tMsg').textContent='';
   const choice=await choosePot(ym,Math.round(amt*100)/100,pot,S.editing?.id);if(!choice)return;
   if(choice.pot!==pot){pot=choice.pot;srcNote=choice.src||''}
-  const entry={t:S.type,amt:Math.round(amt*100)/100,app:$('#tApp').value.trim().slice(0,80),cat:$('#tCat').value,mode:S.type==='exp'?$('#tMode').value:'',d,note:$('#tNote').value.trim().slice(0,200),ts:S.editing?.ts||new Date().toISOString(),pot,srcNote};
+  const entry={t:S.type,amt:Math.round(amt*100)/100,app:$('#tApp').value.trim().slice(0,80),cat:$('#tCat').value,mode:S.type==='exp'?$('#tMode').value:'',d,note:$('#tNote').value.trim().slice(0,200),ts:S.editing?.ts||new Date().toISOString(),pot,srcNote,extra:(window.ROZX&&ROZX.txExtra)?ROZX.txExtra(S.type):{}};
   $('#tSave').disabled=true;
   try{
     if(S.editing&&S.editing.ym!==ym)await put(S.editing.ym,{tx:{[id]:null}});
     const limBefore=entry.t==='exp'?catSpent(ym,entry.cat):0;
     const res=await put(ym,{tx:{[id]:entry}});
     const wasEdit=!!S.editing;resetTx();
+    if(window.ROZX&&ROZX.afterTx)try{ROZX.afterTx(entry,id,wasEdit)}catch(_){}
     if(res==='offline')return;
     if(entry.t==='exp'&&!wasEdit&&limitWarn(ym,entry.cat,limBefore))return;
     if(entry.t==='exp'&&entry.cat==='food'&&!wasEdit)toast(`Saved ${inr(entry.amt)} at ${entry.app||'food delivery'}`,'Log the meal',()=>{$('#mName').value=entry.app?entry.app+' order':'';S.pendingSrc='delivery';S.pendingOrder={tx:id,amt:entry.amt};$('#fDate').value=d;location.hash='food';setTimeout(()=>$('#mName').focus(),50)});
@@ -819,7 +820,7 @@ $('#mList').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.del){const ym=b.dataset.ym,id=b.dataset.del,old=(S.months[ym]?.tx||{})[id];put(ym,{tx:{[id]:null}}).then(()=>toast('Entry deleted','Undo',()=>put(ym,{tx:{[id]:old}}))).catch(()=>{})}
   if(b.dataset.edit){const t=(S.months[b.dataset.ym]?.tx||{})[b.dataset.edit];if(!t)return;S.editing={id:b.dataset.edit,ym:b.dataset.ym,ts:t.ts};setType(t.t);
     $('#tAmt').value=t.amt;$('#tDate').value=t.d;$('#tApp').value=t.app||'';$('#tCat').value=t.cat;if(t.mode)$('#tMode').value=t.mode;$('#tNote').value=t.note||'';autoCat();$('#tPot').value=t.pot||(t.t==='sav'?'savings':'spend');if(!$('#tPot').value)$('#tPot').selectedIndex=0;$('#tSrc').value=t.srcNote||'';potField();
-    $('#txTitle').textContent='Edit entry';$('#tCancel').hidden=false;$('#tSave').textContent='Update';$('#txForm').scrollIntoView({behavior:'smooth',block:'start'})}
+    if(window.ROZX&&ROZX.fillTxExtra)ROZX.fillTxExtra(t);$('#txTitle').textContent='Edit entry';$('#tCancel').hidden=false;$('#tSave').textContent='Update';$('#txForm').scrollIntoView({behavior:'smooth',block:'start'})}
 });
 ['mMonth','mCat','mQ'].forEach(i=>$('#'+i).addEventListener('input',()=>{want(needed());rMoney()}));
 
@@ -889,7 +890,7 @@ $('#ipoMode').addEventListener('click',e=>{const b=e.target.closest('button');if
 $('#ipoSme').addEventListener('change',e=>setIpoRules({sme:e.target.checked}));
 for(const[k,id]of[['gmp','#ipoGmp'],['sub','#ipoSub'],['qib','#ipoQib'],['list','#ipoList']])$(id).addEventListener('change',e=>{const v=+e.target.value;setIpoRules({[k]:Number.isFinite(v)&&v>=0?v:IPO_DEF[k]})});
 async function api(path,body){const r=await fetch(path,{method:'POST',headers:await authHeader(),body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Request failed'),{code:r.status===429?'rate_limited':'http_'+r.status});return j}
-const ai=(task,payload)=>api('/api/ai',{task,...payload});
+const ai=(task,payload)=>api('/api/ai',{task,...payload,...((window.ROZX&&ROZX.aiExtra)?ROZX.aiExtra(task):{})});
 async function shrink(file){try{const bmp=await createImageBitmap(file);const k=Math.min(1,1024/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch(_){return file}}
 $('#fPhoto').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
   const img=$('#fPrev');img.src=URL.createObjectURL(f);img.hidden=false;
