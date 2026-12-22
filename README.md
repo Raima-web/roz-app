@@ -55,6 +55,23 @@ Roz tracks money, meals, steps and investments. Your data stays in Supabase. Clo
 Track credit cards, personal loans and home loans (such as LIC Housing Finance) in their own tab: what is left, EMIs, months left, debt-free date, interest still to pay, card bills and minimum due, a pay-off-faster calculator, and home loan interest and principal paid this financial year.
 Before using it, run `supabase/update-3-loans.sql` once in Supabase > SQL Editor (safe to run again). `schema.sql` already includes it for new projects.
 
+## Update 6 (22 Dec 2026): money plan, investing guide, IPOs and calendar
+Still manual entry only. Roz guides you with your own numbers. It does not promise returns or place trades.
+- **Money:** payday plan (splits your salary from your real spending) and safe to invest (what you can put in this month without running short).
+- **Loans:** pay the loan or invest?
+- **Invest:** a six-question investor profile with a target mix, where to invest with the risk of each choice, portfolio nudges, a share watchlist and journal, upcoming IPOs with their risks and whether they fit you, and an IPO tracker.
+- **Calendar (new tab):** to-dos with a date, time and repeat, bills, EMIs, card bills, SIPs, salary, insurance, IPO dates, birthdays and tax dates. **Today** shows the next 7 days.
+- **Phone reminders** (if on in Profile): to-dos, EMIs, SIPs, insurance, and closing, allotment and listing days of IPOs in your tracker.
+
+### Do these once
+1. **Supabase > SQL Editor:** run `supabase/update-4-life.sql` and `supabase/update-5-personal.sql` first if you have not. Then paste everything from `supabase/update-6-plan.sql` and click **Run**. Safe to run again.
+2. Upload the files to the `roz-app` repository on GitHub, as before.
+3. The IPO list needs the free `GEMINI_API_KEY` (see below). It refreshes about every 6 hours. The company risks appear after the first refresh.
+
+### Good to know
+- PPF and post office rates in **Where to invest** are for October to December 2026. They are reviewed every 3 months.
+- SME IPOs need at least 2 lots. SEBI has proposed lowering that minimum, so check your broker's app.
+
 ## Update 5 (21 Dec 2026): made for you (60 personal ideas)
 Still manual entry only. Start in **Profile > About you** (name, payday, city, body, wake-up time, quiet hours, coach style, colour and font).
 - **Today:** greeting by name with money left today, focus mode (hides the money numbers), Customise (choose, hide and order cards; a separate weekday and weekend layout), morning and night check-in with an intention and a gratitude line, payday cycle, step goal that adapts, weather tips, bedtime from wake-up time, suggestions, to-do, weekly challenges, ideal day score, savings jar, level and XP with streak freezes, dream goals with photos, debt-free countdown, birthdays with gift budget, on this day, Monday plan and Sunday review, month and year story, family step race, share my day on WhatsApp, medicines.

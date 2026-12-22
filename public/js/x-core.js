@@ -51,7 +51,7 @@
     const clean = { ...data }; for (const k of Object.keys(clean)) if (k[0] === '_' || k === 'id' || k === 'kind' || k === 'd') delete clean[k];
     const row = { id, user_id: S.uid, kind, date: date || data.d || null, data: clean, updated_at: new Date().toISOString() };
     const { error } = await S.sb.from('life_items').upsert(row);
-    if (error) { R.failed(error); throw error; }
+    if (error) { if (error.code === '23514' || /life_items_kind_check/.test(error.message || '')) R.toast('One step left: run supabase/update-6-plan.sql in Supabase, then try again.'); else R.failed(error); throw error; }
     const it = fromRow(row), i = X.items.findIndex((x) => x.id === id);
     if (i >= 0) X.items[i] = it; else X.items.push(it);
     R.render(); return it;

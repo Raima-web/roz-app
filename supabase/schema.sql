@@ -550,3 +550,10 @@ alter table public.life_items add constraint life_items_kind_check check (kind i
 
 -- Family step challenge: each member shares only their step total for the month and week.
 alter table public.household_totals add column if not exists extra jsonb not null default '{}'::jsonb;
+
+-- ===== Update 6 (watchlist and IPO tracker) =====
+alter table public.life_items drop constraint if exists life_items_kind_check;
+alter table public.life_items add constraint life_items_kind_check check (kind in (
+  'day', 'split', 'trip', 'policy', 'fund', 'receipt', 'meal_tpl', 'gig',
+  'challenge', 'todo', 'food', 'fast', 'cycle', 'med', 'person', 'pocket', 'event', 'milestone', 'cash',
+  'watch', 'ipo'));

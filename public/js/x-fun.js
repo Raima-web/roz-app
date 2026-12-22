@@ -123,15 +123,15 @@
     });
   }
   function rTodo() {
-    const el = X.pan('today', 'xTodo'), all = X.of('todo'), show = all.filter((t) => !t.done || t.doneOn === T()).sort((a, b) => (a.done - b.done) || (a.d || '').localeCompare(b.d || ''));
+    const el = X.pan('today', 'xTodo'), all = X.of('todo'), show = all.filter((t) => (t.done ? t.doneOn === T() : !t.due || t.due <= T())).sort((a, b) => (a.done - b.done) || (a.d || '').localeCompare(b.d || ''));
     if (!el.dataset.on) {
       el.dataset.on = 1;
-      el.innerHTML = `${X.h('To do')}<div id="tdList"></div><form class="flex" id="tdF" style="margin-top:8px"><input name="t" maxlength="120" placeholder="Pay electricity bill, call Mom…" style="flex:1" aria-label="New to-do"><button type="submit">Add</button></form>`;
+      el.innerHTML = `${X.h('To do', '<a href="#calendar" class="see">Calendar</a>')}<div id="tdList"></div><form class="flex" id="tdF" style="margin-top:8px"><input name="t" maxlength="120" placeholder="Pay electricity bill, call Mom…" style="flex:1" aria-label="New to-do"><button type="submit">Add</button></form>`;
       $('#tdF').onsubmit = async (e) => { e.preventDefault(); const t = e.target.t.value.trim(); if (!t) return; e.target.t.value = ''; try { await X.save('todo', { text: t, done: false }, null, T()); } catch (_) {} };
-      el.addEventListener('change', async (e) => { const c = e.target.closest('[data-td]'); if (!c) return; const it = X.get(c.dataset.td); if (it) { await X.save('todo', { ...it, done: c.checked, doneOn: c.checked ? T() : '' }, it.id, it.d); if (c.checked && X.of('todo').every((x) => x.done) && once('todo-' + T())) X.celebrate('All done for today!'); } });
+      el.addEventListener('change', async (e) => { const c = e.target.closest('[data-td]'); if (!c) return; const it = X.get(c.dataset.td); if (it && it.every && c.checked) { await X.todoDone(it); return; } if (it) { await X.save('todo', { ...it, done: c.checked, doneOn: c.checked ? T() : '' }, it.id, it.d); if (c.checked && X.of('todo').every((x) => x.done || (x.due && x.due > T())) && once('todo-' + T())) X.celebrate('All done for today!'); } });
       el.addEventListener('click', async (e) => { const b = e.target.closest('[data-tdx]'); if (b) await X.del(b.dataset.tdx); });
     }
-    $('#tdList').innerHTML = show.length ? show.map((t) => `<div class="xtodo ${t.done ? 'done' : ''}"><label class="toggle"><input type="checkbox" data-td="${esc(t.id)}" ${t.done ? 'checked' : ''}> <span>${esc(t.text)}</span>${!t.done && t.d < T() ? ` <span class="xpill">from ${R.nice(t.d)}</span>` : ''}</label><button type="button" class="ghost sm" data-tdx="${esc(t.id)}" aria-label="Delete">✕</button></div>`).join('') : '<p class="note" style="margin:0">Nothing to do. Enjoy the day.</p>';
+    $('#tdList').innerHTML = show.length ? show.map((t) => `<div class="xtodo ${t.done ? 'done' : ''}"><label class="toggle"><input type="checkbox" data-td="${esc(t.id)}" ${t.done ? 'checked' : ''}> <span>${esc(t.text)}</span>${t.time ? ` <span class="xpill">${esc(X.time12 ? X.time12(t.time) : t.time)}</span>` : ''}${!t.done && (t.due || t.d) < T() ? ` <span class="xpill ${t.due ? 'warn' : ''}">${t.due ? 'was due' : 'from'} ${R.nice(t.due || t.d)}</span>` : ''}</label><button type="button" class="ghost sm" data-tdx="${esc(t.id)}" aria-label="Delete">✕</button></div>`).join('') : '<p class="note" style="margin:0">Nothing to do. Enjoy the day.</p>';
   }
 
   /* ---------- 53 and 54. levels, XP and the logging streak with freezes ---------- */

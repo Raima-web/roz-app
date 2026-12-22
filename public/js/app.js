@@ -117,11 +117,11 @@ const firstMonth=ym=>!(S.months[prevYm(ym)]||{}).plan;
 function needed(){const t=ymOf(today());return[...new Set([t,prevYm(t),prevYm(prevYm(t)),$('#mMonth').value||t,$('#vMonth').value||t,ymOf($('#fDate').value||today()),$('#pMonth').value||t,prevYm($('#pMonth').value||t),ymOf($('#tDate').value||today()),$('#mrMonth').value||t])]}
 
 /* routing */
-const VIEWS=['today','money','food','move','invest','loans','reports','goals','admin'];
+const VIEWS=['today','money','food','move','invest','loans','calendar','reports','goals','admin'];
 function route(){let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';if(v==='admin'&&S.prof.role!=='superadmin')v='today';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v&&!!S.pid));
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));$('#moreBtn').classList.toggle('on',!!$('#navMore a.on'));navMore(false);
-  $('#nav').hidden=!S.pid;$('#adminLink').hidden=S.prof.role!=='superadmin';S.view=v;if(v==='reports'&&S.pid)loadYear();if(v==='admin'&&S.pid)loadUsers();if(v==='invest'&&S.pid){refreshPrices(false);if(!S.ipo||Date.now()-(S.ipoAt||0)>30*60e3){S.ipoAt=Date.now();S.ipoTries=0;loadIpos()}}render()}
+  $('#nav').hidden=!S.pid;$('#adminLink').hidden=S.prof.role!=='superadmin';S.view=v;if(v==='reports'&&S.pid)loadYear();if(v==='admin'&&S.pid)loadUsers();if(v==='invest'&&S.pid)refreshPrices(false);if((v==='invest'||v==='calendar')&&S.pid){if(!S.ipo||Date.now()-(S.ipoAt||0)>30*60e3){S.ipoAt=Date.now();S.ipoTries=0;loadIpos()}}render()}
 addEventListener('hashchange',route);
 function navMore(open){$('#nav').classList.toggle('open',open);$('#moreBtn').setAttribute('aria-expanded',open?'true':'false')}
 $('#moreBtn').addEventListener('click',e=>{e.stopPropagation();navMore(!$('#nav').classList.contains('open'))});
@@ -413,7 +413,7 @@ $('#iList').addEventListener('click',async e=>{const ed=e.target.closest('[data-
     S.inv=S.inv.filter(x=>x.id!==h.id);toast('Deleted');await snapDay();rInvest()}});
 
 /* ---------- phone app: install, offline saving, reminders ---------- */
-const APP_VERSION='21 Dec 2026 · personal';
+const APP_VERSION='22 Dec 2026 · invest and calendar';
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
   addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),30*60e3)}).catch(e=>console.warn('sw',e)))}
@@ -870,11 +870,12 @@ function ipoCard(o,R){const c=ipoChecks(o,R),pass=ipoGood(c),d=x=>x?nice(x):'?';
   <div><span>${o.status==='listed'?'Listed at':'Expected listing (from GMP)'}</span>${o.status==='listed'&&o.listPrice!=null?inr(o.listPrice):o.gmp!=null&&o.priceHigh?'≈ '+inr(o.priceHigh+o.gmp):'?'}</div>
   ${o.sizeCr?`<div><span>Issue size</span>₹${o.sizeCr.toLocaleString('en-IN')} cr</div>`:''}</div>
   <ul>${c.map(x=>`<li class="${x.ok===true?'y':x.ok===false?'n':'q'}">${esc(x.t)}</li>`).join('')}</ul>
+  ${window.ROZX&&ROZX.ipoExtra?ROZX.ipoExtra(o):''}
   ${src?`<p class="note" style="margin:6px 0 0">Sources: ${src}</p>`:''}</div>`}
 async function loadIpos(){if(S.ipoBusy)return;S.ipoBusy=true;
   try{const r=await api('/api/ipos',{});S.ipo=r;S.ipoErr='';
     clearTimeout(S.ipoT);if(r.refreshing&&(S.ipoTries=(S.ipoTries||0)+1)<=10)S.ipoT=setTimeout(()=>{if(S.view==='invest')loadIpos()},90e3)}
-  catch(e){S.ipoErr=e.message||'The IPO list is not available right now.'}finally{S.ipoBusy=false;rIpo()}}
+  catch(e){S.ipoErr=e.message||'The IPO list is not available right now.'}finally{S.ipoBusy=false;rIpo();if(window.ROZX&&ROZX.ipoLoaded)ROZX.ipoLoaded()}}
 function rIpo(){if(S.view!=='invest'||!$('#ipoOut'))return;const R=ipoRules(),I=S.ipo;
   $('#ipoSme').checked=R.sme;for(const[k,id]of[['gmp','#ipoGmp'],['sub','#ipoSub'],['qib','#ipoQib'],['list','#ipoList']])if(document.activeElement!==$(id))$(id).value=R[k];
   document.querySelectorAll('#ipoMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===R.mode));
@@ -1344,7 +1345,7 @@ $('#rCsv').onclick=async()=>{const y=$('#rYear').value;const q=v=>'"'+String(v??
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='roz-'+y+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 
 /* the add-on features in /js/ use these */
-window.ROZ={S,$,esc,pad,dstr,today,ymOf,inr,num,newId,sum,MONTHS,mName,nice,prevYm,lastDay,addDays,daysTo,whenTxt,CATS,INC,SAV,catName,list,txOn,mealsOn,stepsOn,G,toast,put,load,want,render,route,failed,api,ai,authHeader,fetchAll,shrink,hValue,isAsset,loansOwed,fyStart,netWorth,invTotals,colorFor,APP_VERSION,VIEWS,leave,enter};
+window.ROZ={pots,savePlan,payoff,emiFor,advance,perMonth,ipoRules,ipoChecks,ipoGood,isLive,setIKind,resetInv,goalValue,S,$,esc,pad,dstr,today,ymOf,inr,num,newId,sum,MONTHS,mName,nice,prevYm,lastDay,addDays,daysTo,whenTxt,CATS,INC,SAV,catName,list,txOn,mealsOn,stepsOn,G,toast,put,load,want,render,route,failed,api,ai,authHeader,fetchAll,shrink,hValue,isAsset,loansOwed,fyStart,netWorth,invTotals,colorFor,APP_VERSION,VIEWS,leave,enter};
 /* boot */
 const now=today();['tDate','fDate','sDate','aDate','wDate'].forEach(i=>$('#'+i).value=now);['mMonth','vMonth','pMonth','mrMonth'].forEach(i=>$('#'+i).value=ymOf(now));
 const cy=new Date().getFullYear();$('#rYear').innerHTML=[...Array(cy-2019)].map((_,i)=>`<option>${cy-i}</option>`).join('');

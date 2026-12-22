@@ -29,7 +29,7 @@ const base = 'http://127.0.0.1:' + server.address().port;
 const exe = process.env.CHROME_PATH || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync);
 const browser = await chromium.launch({ executablePath: exe });
 const fake = await readFile(join(ROOT, 'tests', 'fake-supabase.js'), 'utf8');
-const VIEWS = ['today', 'money', 'food', 'move', 'invest', 'loans', 'reports', 'goals', 'admin'];
+const VIEWS = ['today', 'money', 'food', 'move', 'invest', 'loans', 'calendar', 'reports', 'goals', 'admin'];
 let failures = 0;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
@@ -73,7 +73,7 @@ async function addData(page) {
 }
 
 const ONLY = process.env.ONLY || ''; // e.g. ONLY=personal runs just that part
-if (!ONLY) {
+if (!ONLY || ONLY === 'views') {
   await run('phone-light', { width: 360, height: 760 }, 'light', addData);
   await run('phone-dark', { width: 390, height: 800 }, 'dark', addData);
   await run('desktop-light', { width: 1280, height: 900 }, 'light', addData);
@@ -81,6 +81,7 @@ if (!ONLY) {
 }
 if ((!ONLY || ONLY === 'features') && existsSync(join(ROOT, 'tests', 'features.mjs'))) failures += await (await import('./features.mjs')).default({ browser, base, fake, SHOTS });
 if ((!ONLY || ONLY === 'personal') && existsSync(join(ROOT, 'tests', 'personal.mjs'))) failures += await (await import('./personal.mjs')).default({ browser, base, fake, SHOTS });
+if ((!ONLY || ONLY === 'plan') && existsSync(join(ROOT, 'tests', 'plan.mjs'))) failures += await (await import('./plan.mjs')).default({ browser, base, fake, SHOTS });
 
 await browser.close();
 server.close();

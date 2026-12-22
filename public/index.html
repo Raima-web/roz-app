@@ -15,14 +15,14 @@
 <meta name="apple-mobile-web-app-title" content="Roz">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/app.css?v=8">
-<link rel="stylesheet" href="/css/roz-x.css?v=8">
+<link rel="stylesheet" href="/css/app.css?v=10">
+<link rel="stylesheet" href="/css/roz-x.css?v=10">
 </head>
 <body>
 <header>
   <div class="top"><div class="brand"><div class="logo">roz<b>.</b></div><div class="tag">Money, food and movement, every day</div></div><span class="offline" id="offChip" hidden>Offline</span><button type="button" class="sm" id="installBtn" hidden>Install app</button><div class="whoChip" id="whoBox" hidden><span class="av" id="whoAv"></span><span id="who"></span><button type="button" class="ghost sm" id="switchBtn">Sign out</button></div></div>
   <nav id="nav" hidden>
-    <a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg><span>Today</span></a><a href="#money"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg><span>Money</span></a><a href="#food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16a8 8 0 0 1-16 0zM9 8c0-1.5 1-2 1-3.5M13 8c0-1.5 1-2 1-3.5"/></svg><span>Food</span></a><a href="#move"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 3 3v3M9 12l3-4 3 2.5 3 .5M12 8l-1.5 4.5"/></svg><span>Move</span></a><button type="button" id="moreBtn" class="nav-more-btn" aria-expanded="false" aria-controls="navMore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg><span>More</span></button><div class="nav-more" id="navMore"><a href="#invest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 12 12 21 4 12z"/><path d="M12 8v8M8 12h8"/></svg><span>Invest</span></a><a href="#loans"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 9.5h18M7 14.5h4"/></svg><span>Loans</span></a><a href="#reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Reports</span></a><a href="#goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg><span>Profile</span></a><a href="#admin" id="adminLink" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg><span>Admin</span></a></div>
+    <a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg><span>Today</span></a><a href="#money"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg><span>Money</span></a><a href="#food"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16a8 8 0 0 1-16 0zM9 8c0-1.5 1-2 1-3.5M13 8c0-1.5 1-2 1-3.5"/></svg><span>Food</span></a><a href="#move"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 3 3v3M9 12l3-4 3 2.5 3 .5M12 8l-1.5 4.5"/></svg><span>Move</span></a><button type="button" id="moreBtn" class="nav-more-btn" aria-expanded="false" aria-controls="navMore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg><span>More</span></button><div class="nav-more" id="navMore"><a href="#invest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 12 12 21 4 12z"/><path d="M12 8v8M8 12h8"/></svg><span>Invest</span></a><a href="#loans"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 9.5h18M7 14.5h4"/></svg><span>Loans</span></a><a href="#calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg><span>Calendar</span></a><a href="#reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg><span>Reports</span></a><a href="#goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/></svg><span>Profile</span></a><a href="#admin" id="adminLink" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg><span>Admin</span></a></div>
   </nav>
 </header>
 <main>
@@ -378,6 +378,8 @@
   </div>
 </section>
 
+<section data-v="calendar"></section>
+
 <section data-v="reports">
   <div class="pan" style="margin-bottom:16px">
     <h2>Health trends: last 8 weeks</h2>
@@ -506,17 +508,20 @@
 <div id="toast" role="status"><span id="toastTxt"></span><button type="button" id="toastBtn" hidden></button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
-<script src="/js/app.js?v=8"></script>
-<script src="/js/x-core.js?v=8"></script>
-<script src="/js/x-safe.js?v=8"></script>
-<script src="/js/x-money.js?v=8"></script>
-<script src="/js/x-life.js?v=8"></script>
-<script src="/js/x-gigs.js?v=8"></script>
-<script src="/js/x-admin.js?v=8"></script>
-<script src="/js/x-me.js?v=8"></script>
-<script src="/js/x-smart.js?v=8"></script>
-<script src="/js/x-fun.js?v=8"></script>
-<script src="/js/x-care.js?v=8"></script>
-<script src="/js/x-lang.js?v=8"></script>
+<script src="/js/app.js?v=10"></script>
+<script src="/js/x-core.js?v=10"></script>
+<script src="/js/x-safe.js?v=10"></script>
+<script src="/js/x-money.js?v=10"></script>
+<script src="/js/x-life.js?v=10"></script>
+<script src="/js/x-gigs.js?v=10"></script>
+<script src="/js/x-admin.js?v=10"></script>
+<script src="/js/x-me.js?v=10"></script>
+<script src="/js/x-smart.js?v=10"></script>
+<script src="/js/x-fun.js?v=10"></script>
+<script src="/js/x-care.js?v=10"></script>
+<script src="/js/x-plan.js?v=10"></script>
+<script src="/js/x-ipo.js?v=10"></script>
+<script src="/js/x-cal.js?v=10"></script>
+<script src="/js/x-lang.js?v=10"></script>
 </body>
 </html>

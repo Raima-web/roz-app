@@ -37,6 +37,9 @@ export function cleanIpos(raw) {
       gmp: num(r.gmp), gmpDate: day(r.gmp_date),
       subTotal: num(r.subscription_total), subQib: num(r.subscription_qib), subNii: num(r.subscription_nii), subRetail: num(r.subscription_retail),
       listPrice: num(r.listing_price),
+      freshCr: num(r.fresh_issue_cr), ofsCr: num(r.offer_for_sale_cr), allot: day(r.allotment_date),
+      pe: num(r.pe), peerPe: num(r.peer_pe), profit: ["rising", "falling", "loss", "mixed"].includes(r.profit_trend) ? r.profit_trend : "",
+      use: str(r.use_of_money, 160), risks: (Array.isArray(r.risks) ? r.risks : []).map((x) => str(x, 160)).filter(Boolean).slice(0, 4),
       sector: str(r.sector, 60), about: str(r.about, 240),
       sources: (Array.isArray(r.sources) ? r.sources : []).map(url).filter(Boolean).slice(0, 4),
     });

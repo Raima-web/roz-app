@@ -309,6 +309,13 @@
     const day = +T().slice(8), spent = R.sum(R.list(cur, 'tx').filter((t) => t.t === 'exp'));
     return day >= 7 ? spent / day * 30 : (R.G().budget || 0);
   }
+  // Shared with the payday plan and the IPO check: how many months your emergency money covers
+  X.efInfo = () => {
+    const g = X.goals().ef || {}, list = g.holds && g.holds.length ? (S.inv || []).filter((h) => g.holds.includes(h.id)) : (S.inv || []).filter((h) => ['cash', 'fd'].includes(h.kind));
+    const have = list.reduce((a, h) => a + R.hValue(h), 0) + (g.extra || 0), month = monthlySpend(), target = g.months || 6;
+    return { have, month, target, cov: month > 0 ? have / month : 0, gap: Math.max(0, target * month - have), gap1: Math.max(0, month - have) };
+  };
+  X.fundNeed = fundNeed; X.policyYearly = yearly; X.policyMonths = EVERY;
   function rEmergency() {
     const el = X.pan('invest', 'xEf');
     const g = X.goals().ef || {}, target = g.months || 6, inv = (S.inv || []).filter((h) => ['cash', 'fd'].includes(h.kind) || (g.holds || []).includes(h.id));

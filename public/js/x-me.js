@@ -246,7 +246,7 @@
       loans.length && 'Loans: ' + loans.map((l) => `${l.name} ₹${Math.round(l.bal)} left${l.emi ? ', EMI ₹' + Math.round(l.emi) : ''}`).join('; '),
       (X.goals().habits || []).length && 'Habits: ' + X.goals().habits.map((h) => h.name).join(', '),
       avg('sleep') && 'Average sleep last 30 days: ' + avg('sleep') + ' h', avg('mood') && 'Average mood: ' + avg('mood') + '/5',
-      (S.goals || []).length && 'Money goals: ' + S.goals.map((x) => `${x.name} ₹${x.target}`).join(', ')].filter(Boolean).join('\n');
+      X.planAbout && X.planAbout(), (S.goals || []).length && 'Money goals: ' + S.goals.map((x) => `${x.name} ₹${x.target}`).join(', ')].filter(Boolean).join('\n');
     return { style: m.coach || 'friendly', about: about.slice(0, 3000) };
   };
 

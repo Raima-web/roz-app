@@ -5,7 +5,7 @@
   const X = window.ROZX;
   if (!X) return;
   const HI = {
-    'Today': 'आज', 'Money': 'पैसा', 'Food': 'खाना', 'Move': 'चलना', 'Invest': 'निवेश', 'Loans': 'लोन', 'Reports': 'रिपोर्ट', 'Profile': 'प्रोफ़ाइल', 'Admin': 'एडमिन', 'More': 'और',
+    'Today': 'आज', 'Money': 'पैसा', 'Food': 'खाना', 'Move': 'चलना', 'Invest': 'निवेश', 'Loans': 'लोन', 'Reports': 'रिपोर्ट', 'Calendar': 'कैलेंडर', 'Payday plan': 'सैलरी का बंटवारा', 'Safe to invest': 'कितना निवेश करना सुरक्षित है', 'Where to invest': 'कहाँ निवेश करें', 'Portfolio nudges': 'पोर्टफोलियो सुझाव', 'Watchlist and journal': 'वॉचलिस्ट और डायरी', 'Upcoming IPOs and their risks': 'आने वाले IPO और उनके जोखिम', 'My IPO tracker': 'मेरा IPO ट्रैकर', 'Pay the loan or invest?': 'लोन चुकाएँ या निवेश करें?', 'Your next 7 days': 'आपके अगले 7 दिन', 'Next 30 days': 'अगले 30 दिन', 'Past due': 'तारीख निकल गई', 'Profile': 'प्रोफ़ाइल', 'Admin': 'एडमिन', 'More': 'और',
     'Money, food and movement, every day': 'पैसा, खाना और चलना, हर दिन', 'Sign out': 'साइन आउट', 'Sign in': 'साइन इन', 'Install app': 'ऐप इंस्टॉल करें', 'Install Roz': 'Roz इंस्टॉल करें', 'Offline': 'ऑफ़लाइन',
     'Welcome to Roz': 'Roz में आपका स्वागत है', 'Email': 'ईमेल', 'Password': 'पासवर्ड', 'Forgot password?': 'पासवर्ड भूल गए?', 'Opening your dashboard…': 'आपका डैशबोर्ड खुल रहा है…', 'Connecting to your private data.': 'आपके निजी डेटा से जुड़ रहे हैं।',
     'This month': 'इस महीने', 'spent': 'खर्च', 'Earned': 'कमाई', 'Saved': 'बचत', 'Left to spend': 'खर्च के लिए बाकी', 'Spent today': 'आज का खर्च', 'Calories': 'कैलोरी', 'Steps': 'कदम', 'Investments': 'निवेश',
