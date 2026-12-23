@@ -53,7 +53,16 @@ export default async function ({ browser, base, fake, SHOTS }) {
       // calendar: the EMI on this bill is not counted twice; later ones are
       const ev = await page.evaluate(() => ROZX.events(ROZ.today(), ROZX.addMonths(ROZ.today(), 2)).filter((e) => /iPhone|Fridge|HDFC card/.test(e.name || e.text || e.t || JSON.stringify(e))));
       const at = (d) => ev.filter((e) => e.d === d && /iPhone/.test(JSON.stringify(e))).length;
-      ok(at(iso(5)) === 0 && ev.some((e) => /iPhone/.test(JSON.stringify(e)) && e.d > iso(5)), 'calendar shows card EMIs from the next bill');
+      const cardEv = ev.find((e) => e.d === iso(5) && /HDFC card/.test(JSON.stringify(e)) && !/iPhone|Fridge/.test(JSON.stringify(e)));
+      ok(at(iso(5)) === 1 && ev.some((e) => /iPhone/.test(JSON.stringify(e)) && e.d > iso(5)), 'calendar shows the card EMI on this bill and the next ones');
+      ok(cardEv && Math.abs(cardEv.amt - (20000 - 5000 - 5221.5)) < 2, 'calendar card bill leaves out the EMI part: ' + (cardEv && cardEv.amt));
+      ok(/spends ₹9,779 \+ EMIs ₹10,222|spends ₹9,778 \+ EMIs ₹10,222|spends ₹9,779 \+ EMIs ₹10,221/.test(await txt('#lnList')), 'card shows spends and EMIs in the bill');
+      // a bill typed as the total outstanding (with the full EMI amounts) gets a warning
+      await page.evaluate(() => { const x = window.__fakeDb.db(); x.loans.find((l) => l.id === 'c1').outstanding = 95000; window.__fakeDb.save(x); });
+      await page.reload(); await page.waitForSelector('#nav:not([hidden])'); await go('loans');
+      ok(/looks like it includes the full EMI amounts/.test(await txt('#lnList')), 'warns when the bill holds the full EMI amounts');
+      await page.click('.alert [data-m="statement"]'); await page.fill('#lpAmt', '20000'); await page.click('#lpGo'); await page.waitForTimeout(300);
+      ok((await db()).loans.find((l) => l.id === 'c1').outstanding === 20000 && !/looks like it includes/.test(await txt('#lnList')), 'fixing the bill clears the warning');
       // auto count on the due date: move the date back and reload
       await page.evaluate((d) => { const x = window.__fakeDb.db(); x.loans.filter((l) => l.kind === 'card_emi').forEach((l) => { l.next_due = d; }); window.__fakeDb.save(x); }, iso(-1));
       await page.reload(); await page.waitForSelector('#nav:not([hidden])'); await go('loans'); await page.waitForTimeout(800);

@@ -413,7 +413,7 @@ $('#iList').addEventListener('click',async e=>{const ed=e.target.closest('[data-
     S.inv=S.inv.filter(x=>x.id!==h.id);toast('Deleted');await snapDay();rInvest()}});
 
 /* ---------- phone app: install, offline saving, reminders ---------- */
-const APP_VERSION='23 Dec 2026 · card EMIs';
+const APP_VERSION='23 Dec 2026 · card EMIs 2';
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
   addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),30*60e3)}).catch(e=>console.warn('sw',e)))}
@@ -1062,6 +1062,9 @@ function rLoans(){
       bar=u!=null?`<div class="bar"><i class="${u>.3?'hi':''}" style="width:${Math.min(100,u*100).toFixed(1)}%"></i></div><div class="lbl">Using ${Math.round(u*100)}% of your ${inr(l.limit)} limit${blocked?' (EMIs hold '+inr(blocked)+' of it)':''}${u>.3?' · keeping it under 30% is better for your credit score':''}</div>`:'';
       facts=fact('Pay by',l.next?esc(nice(l.next)):'–',l.next?whenTxt(l.next):'')+fact('Minimum due',inr(l.min))+fact('Interest',r2(l.rate/12)+'% a month','about '+Math.round(l.rate)+'% a year');
       extra=l.bal>0?`<p class="note">Pay ${inr(l.bal)} in full and you pay no interest. Pay less and the bank charges about ${inr(i.intMonth)} a month in interest, plus GST, until it is cleared.</p>`:'<p class="note">No bill right now. When your next statement comes, tap <b>New bill</b>.</p>'
+      {const emiNow=kA.filter(x=>x.next&&l.next&&x.next<=l.next).reduce((q,x)=>q+Math.min(x.emi,x.bal),0);
+        if(blocked>0&&l.bal>=blocked)extra+=`<div class="alert">Your bill of ${inr(l.bal)} looks like it includes the full EMI amounts (${inr(blocked)} still to repay). This month only ${inr(emiNow||kA.reduce((q,x)=>q+Math.min(x.emi,x.bal),0))} of EMIs is due. <button type="button" class="ghost sm" data-lpay="${esc(l.id)}" data-m="statement">Fix the bill</button></div>`;
+        else if(emiNow>0&&l.bal>0)extra+=`<p class="note">This bill: spends ${inr(Math.max(0,l.bal-emiNow))} + EMIs ${inr(emiNow)}.</p>`}
       extra+=`<div class="ce-box"><div class="flex"><b>EMIs on this card</b><span class="sp"></span>${done?'':`<button type="button" class="ghost sm" data-cenew="${esc(l.id)}">+ Add EMI</button>`}</div>${kids.length?kids.map(x=>{const xi=infos.get(x.id),fin=x.status!=='active'||x.bal<=0,paidN=x.tenure&&isFinite(xi.left)?Math.max(0,x.tenure-xi.left):null;
         return`<div class="row ce${fin?' fin':''}"><div>${esc(x.name)}<small>${fin?'finished':`${inr(x.emi)} a month · ${isFinite(xi.left)?num(xi.left)+(x.tenure?' of '+x.tenure:'')+' left':'–'}${xi.freeBy?' · ends '+esc(monLbl(xi.freeBy)):''} · ${x.rate?r2(x.rate)+'% a year':'no-cost'}`}</small>${x.tenure&&!fin&&paidN!=null?`<div class="bar sm"><i style="width:${(paidN/x.tenure*100).toFixed(1)}%"></i></div>`:''}</div><span class="amt ${fin?'gain':'loss'}">${fin?'done':inr(x.bal)}</span><span><button type="button" class="x sm" data-ceedit="${esc(x.id)}">Edit</button><button type="button" class="x sm" data-ldel="${esc(x.id)}" aria-label="Delete ${esc(x.name)}">✕</button></span></div>`}).join(''):'<p class="note" style="margin:6px 0 0">Bought something on EMI with this card? Add it here. Roz counts one EMI on each card bill and shows how many are left.</p>'}${kA.length?`<p class="note" style="margin:8px 0 0">These EMIs come on your card bill, so pay them with <b>Pay bill</b>. They still owe ${inr(blocked)}, and ${inr(kA.reduce((a,x)=>a+Math.min(x.emi,x.bal),0))} of each bill is EMIs.</p>`:''}</div>`;}
     else{
@@ -1164,7 +1167,7 @@ function lpPreview(){if(!lpCur)return;const{l,m}=lpCur,a=Math.max(0,+$('#lpAmt')
   $('#lpSplit').textContent=t}
 function openPay(l,m){lpCur={l,m};const isCard=l.kind==='card';
   $('#lpTitle').textContent=m==='emi'?'Pay EMI':m==='extra'?'Extra payment':m==='card_pay'?'Pay card bill':'New card bill';
-  $('#lpText').textContent=m==='statement'?`Type the amount on your new ${l.name} statement.`:`${l.name} · ${inr(l.bal)} ${isCard?'bill':'left to repay'}`;
+  $('#lpText').textContent=m==='statement'?`Type the "Total amount due" on your new ${l.name} statement. It already includes this month's card EMIs. Don't use "total outstanding", which also counts EMI amounts that are not billed yet.`:`${l.name} · ${inr(l.bal)} ${isCard?'bill':'left to repay'}`;
   $('#lpAmt').value=m==='emi'?Math.min(l.emi,r2(l.bal*(1+mRate(l))))||'':m==='card_pay'?(l.bal||''):'';
   $('#lpDate').value=m==='emi'&&l.next&&l.next<=today()?l.next:today();
   $('#lpMinWrap').hidden=$('#lpDueWrap').hidden=m!=='statement';$('#lpMin').value='';$('#lpDue').value=l.dueDay?dueFrom(l.dueDay,addDays(today(),1)):'';
