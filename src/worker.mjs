@@ -9,6 +9,7 @@ import ipos from "./api/ipos.mjs";
 import log from "./api/log.mjs";
 import notify from "./api/notify.mjs";
 import prices from "./api/prices.mjs";
+import steps from "./api/steps.mjs";
 import { runReminders } from "./lib/reminders.mjs";
 import { refreshIposIfStale } from "./lib/ipo-refresh.mjs";
 
@@ -26,10 +27,10 @@ export default {
   async fetch(req, env) {
     loadEnv(env);
     const path = new URL(req.url).pathname;
-    const handler = ROUTES[path];
+    const handler = ROUTES[path] || (/^\/api\/steps(\/|$)/.test(path) ? steps : null);
     if (handler) {
       try { return await handler(req); }
-      catch (e) { console.error(path, e?.stack || e); return Response.json({ error: "Something went wrong on the server." }, { status: 500 }); }
+      catch (e) { console.error(path.replace(/^(\/api\/steps\/).+/, "$1…"), e?.stack || e); return Response.json({ error: "Something went wrong on the server." }, { status: 500 }); }
     }
     if (path.startsWith("/api/")) return Response.json({ error: "Not found." }, { status: 404 });
     return env.ASSETS.fetch(req);

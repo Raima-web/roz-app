@@ -55,6 +55,23 @@ Roz tracks money, meals, steps and investments. Your data stays in Supabase. Clo
 Track credit cards, personal loans and home loans (such as LIC Housing Finance) in their own tab: what is left, EMIs, months left, debt-free date, interest still to pay, card bills and minimum due, a pay-off-faster calculator, and home loan interest and principal paid this financial year.
 Before using it, run `supabase/update-3-loans.sql` once in Supabase > SQL Editor (safe to run again). `schema.sql` already includes it for new projects.
 
+## Update 8 (23 Dec 2026): EMIs on a credit card
+Each credit card in **Loans** now has **EMIs on this card**. Add a purchase the bank turned into EMIs (amount, number of EMIs, interest or 0 for no-cost, EMIs already paid). Roz counts one EMI on each card bill, shows how many are left, when it ends and how much of your limit it holds, and includes it in total owed, EMIs each month, debt-free date, the calendar and the pay-off-faster calculator. Card EMIs are paid through the card bill, so they are not added to Money or reminded separately.
+
+### Do this once
+**Supabase > SQL Editor:** paste everything from `supabase/update-8-card-emi.sql` and click **Run**. Safe to run again. Then upload the files to the `roz-app` repo as usual.
+
+## Update 7 (22 Dec 2026): automatic steps
+Your phone can send its own step count to Roz. Everything else is still typed in by you.
+1. Upload the files to the `roz-app` repository, as before. This update has no SQL and no new keys.
+2. On your phone, open Roz, go to **Move**, and tap **Set up automatic steps**. Copy the link, then follow the Android or iPhone steps on the screen.
+
+- **Android 9 or newer:** the free, open source Life Dashboard app reads Health Connect and sends the day totals about every hour. The Google Play copy is paid; the GitHub and F-Droid copies are free.
+- **iPhone:** Apple's own Shortcuts app sends the last 7 days when you open an app you use every day.
+- A website cannot read a phone's step counter itself, so one of these has to pass the number on.
+- Each person has their own link. It can only add steps. **New link** makes the old one stop working, and **Turn off** removes it.
+- Roz keeps the higher number for a day, so an early or partial count never replaces a fuller one.
+
 ## Update 6 (22 Dec 2026): money plan, investing guide, IPOs and calendar
 Still manual entry only. Roz guides you with your own numbers. It does not promise returns or place trades.
 - **Money:** payday plan (splits your salary from your real spending) and safe to invest (what you can put in this month without running short).

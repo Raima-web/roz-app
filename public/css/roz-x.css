@@ -287,3 +287,6 @@ html[data-theme=dark] .xcalg button.now b{color:#14180f}
  .xipo{grid-template-columns:minmax(0,1fr) auto}.xipo .xwhen{grid-column:1/-1;display:flex;gap:8px;align-items:baseline}
 }
 html[data-theme=dark] .xev input,html[data-theme=dark] .xpayrows input{color-scheme:dark}
+/* automatic steps */
+.xas{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.xas h3{margin:0 0 6px}.xas .flex{flex-wrap:wrap;gap:8px}.xaslink{display:block;margin:10px 0 0}
+.xsteps{margin:14px 0 0;padding-left:22px}.xsteps li{margin-bottom:10px;line-height:1.5}

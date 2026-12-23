@@ -557,3 +557,8 @@ alter table public.life_items add constraint life_items_kind_check check (kind i
   'day', 'split', 'trip', 'policy', 'fund', 'receipt', 'meal_tpl', 'gig',
   'challenge', 'todo', 'food', 'fast', 'cycle', 'med', 'person', 'pocket', 'event', 'milestone', 'cash',
   'watch', 'ipo'));
+-- A card EMI is a row in loans with kind 'card_emi' and card_id pointing at its credit card.
+alter table public.loans drop constraint if exists loans_kind_check;
+alter table public.loans add constraint loans_kind_check check (kind in ('card', 'personal', 'home', 'card_emi'));
+alter table public.loans add column if not exists card_id text references public.loans(id) on delete cascade;
+create index if not exists loans_card_idx on public.loans (card_id);

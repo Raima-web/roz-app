@@ -56,7 +56,7 @@
     if (!(income > 0)) return { ok: false, why: 'income' };
     const spent = P.spent, saved = R.sum(R.list(ym, 'tx').filter((t) => t.t === 'sav'));
     const bills = (S.rec || []).filter((r) => r.active && r.type === 'exp').reduce((a, r) => a + r.amt * repeatsUntil(r, end), 0);
-    const emis = act().filter((l) => l.kind !== 'card' && l.next && l.next <= end).reduce((a, l) => a + Math.min(l.emi, l.bal), 0), card = carriedCard(u);
+    const emis = act().filter((l) => l.kind !== 'card' && l.kind !== 'card_emi' && l.next && l.next <= end).reduce((a, l) => a + Math.min(l.emi, l.bal), 0), card = carriedCard(u);
     const prem = X.of('policy').filter((p) => p.due <= end).reduce((a, p) => a + (p.premium || 0), 0), funds = X.of('fund').reduce((a, f) => a + X.fundNeed(f), 0);
     const sip = (S.inv || []).filter((h) => h.sip > 0 && h.sipNext && h.sipNext <= end).reduce((a, h) => a + h.sip, 0);
     const left = Math.max(0, R.daysTo(end)), perDay = u.enough ? (u.needs + u.wants) / DAYS : (P.plan ? Math.max(0, P.spendTotal - R.sum((S.rec || []).filter((r) => r.active && r.type === 'exp').map((r) => ({ amt: R.perMonth(r) }))) - emis) / DAYS : (R.G().budget || 0) / DAYS);

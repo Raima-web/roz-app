@@ -239,6 +239,7 @@ nav a span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellip
 .seg{flex-wrap:wrap}
 .seg button{flex:1 1 auto;min-width:max-content;white-space:nowrap}
 body.kb nav{display:none}
+.ce-box{background:var(--pan2);border-radius:14px;padding:10px 12px;margin-top:10px}.ce-box .row{border-bottom-color:var(--line)}.ce-box .row:last-of-type{border-bottom:0}.ce.fin{opacity:.6}.bar.sm{height:6px;margin:6px 0 0}
 .ln-list{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
 .ln-tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:var(--pan2);color:var(--blue);padding:4px 10px;border-radius:99px}
 .ln.card .ln-tag{color:var(--red)}.ln.home .ln-tag{color:var(--teal)}.ln-tag.ok{background:#e3ecdf;color:var(--ok)!important}

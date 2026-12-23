@@ -82,6 +82,8 @@ if (!ONLY || ONLY === 'views') {
 if ((!ONLY || ONLY === 'features') && existsSync(join(ROOT, 'tests', 'features.mjs'))) failures += await (await import('./features.mjs')).default({ browser, base, fake, SHOTS });
 if ((!ONLY || ONLY === 'personal') && existsSync(join(ROOT, 'tests', 'personal.mjs'))) failures += await (await import('./personal.mjs')).default({ browser, base, fake, SHOTS });
 if ((!ONLY || ONLY === 'plan') && existsSync(join(ROOT, 'tests', 'plan.mjs'))) failures += await (await import('./plan.mjs')).default({ browser, base, fake, SHOTS });
+if ((!ONLY || ONLY === 'cardemi') && existsSync(join(ROOT, 'tests', 'cardemi.mjs'))) failures += await (await import('./cardemi.mjs')).default({ browser, base, fake, SHOTS });
+if ((!ONLY || ONLY === 'steps') && existsSync(join(ROOT, 'tests', 'steps.mjs'))) failures += await (await import('./steps.mjs')).default({ browser, base, fake, SHOTS });
 
 await browser.close();
 server.close();

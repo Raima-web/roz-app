@@ -99,6 +99,7 @@ export async function runReminders() {
       const when = (d) => (d === date ? "today" : "tomorrow");
       const due = (bills || []).filter((b) => b.type === "exp").map((b) => `${b.name} ${inr(b.amount)} ${b.next_due === date ? "today" : "tomorrow"}`);
       for (const l of loans || []) {
+        if (l.kind === "card_emi") continue; // part of the card bill
         if (l.kind !== "card" && l.auto_emi) { due.push(`${l.name} EMI ${inr(+l.emi)} ${when(l.next_due)} (auto-debit, keep it in your bank)`); continue; }
         due.push(`${l.name} ${inr(l.kind === "card" ? +l.outstanding : +l.emi)} ${l.next_due === date ? "today" : "tomorrow"}`);
       }
@@ -128,7 +129,7 @@ export async function runReminders() {
           sb.from("recurring").select("name,amount,type").eq("user_id", uid).eq("active", true).gte("next_due", date).lt("next_due", pay),
           sb.from("loans").select("name,kind,emi,outstanding").eq("user_id", uid).eq("status", "active").gt("outstanding", 0).gte("next_due", date).lt("next_due", pay),
         ]);
-        const list = [...(bills || []).filter((b) => b.type === "exp").map((b) => [b.name, +b.amount]), ...(loans || []).map((l) => [l.name, l.kind === "card" ? +l.outstanding : +l.emi])];
+        const list = [...(bills || []).filter((b) => b.type === "exp").map((b) => [b.name, +b.amount]), ...(loans || []).filter((l) => l.kind !== "card_emi").map((l) => [l.name, l.kind === "card" ? +l.outstanding : +l.emi])];
         if (list.length) await send(all, { title: "Before payday", body: `Salary in 3 days. Still to pay before then: ${list.map(([n, a]) => `${n} ${inr(a)}`).join(", ")} (total ${inr(list.reduce((s, x) => s + x[1], 0))}). Keep this money aside.`, url: "/#money", tag: "payday" });
       }
     }

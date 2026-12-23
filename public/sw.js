@@ -1,7 +1,7 @@
 // Roz service worker: lets the app open without internet and shows reminder notifications.
-const CACHE = "roz-v10";
+const CACHE = "roz-v12";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/192.png", "/icons/512.png",
-  "/css/app.css?v=10", "/js/app.js?v=10", "/css/roz-x.css?v=10", "/js/x-core.js?v=10", "/js/x-safe.js?v=10", "/js/x-money.js?v=10", "/js/x-life.js?v=10", "/js/x-gigs.js?v=10", "/js/x-admin.js?v=10", "/js/x-me.js?v=10", "/js/x-smart.js?v=10", "/js/x-fun.js?v=10", "/js/x-care.js?v=10", "/js/x-plan.js?v=10", "/js/x-ipo.js?v=10", "/js/x-cal.js?v=10", "/js/x-lang.js?v=10",
+  "/css/app.css?v=12", "/js/app.js?v=12", "/css/roz-x.css?v=12", "/js/x-core.js?v=12", "/js/x-safe.js?v=12", "/js/x-money.js?v=12", "/js/x-life.js?v=12", "/js/x-gigs.js?v=12", "/js/x-admin.js?v=12", "/js/x-me.js?v=12", "/js/x-smart.js?v=12", "/js/x-fun.js?v=12", "/js/x-care.js?v=12", "/js/x-plan.js?v=12", "/js/x-ipo.js?v=12", "/js/x-cal.js?v=12", "/js/x-steps.js?v=12", "/js/x-lang.js?v=12",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"];
 
 self.addEventListener("install", (e) => {

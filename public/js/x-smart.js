@@ -93,7 +93,7 @@
       const ym = R.ymOf(T()), plan = (S.months[ym] || {}).plan, budget = plan ? plan.spend + (plan.extra || 0) : R.G().budget;
       const spent = R.sum(R.list(ym, 'tx').filter((t) => t.t === 'exp' && t.pot !== 'other' && t.pot !== 'savings')), left = budget - spent;
       const end = R.lastDay(ym), bills = (S.rec || []).filter((r) => r.active && r.type === 'exp' && r.due >= T() && r.due <= end).reduce((a, r) => a + r.amt, 0);
-      const emis = (S.loans || []).filter((l) => l.status === 'active' && l.next && l.next >= T() && l.next <= end).reduce((a, l) => a + (l.kind === 'card' ? (l.min || 0) : l.emi || 0), 0);
+      const emis = (S.loans || []).filter((l) => l.status === 'active' && l.kind !== 'card_emi' && l.next && l.next >= T() && l.next <= end).reduce((a, l) => a + (l.kind === 'card' ? (l.min || 0) : l.emi || 0), 0);
       const free = left - bills - emis, days = +end.slice(8) - +T().slice(8) + 1, cushion = days * 200;
       let v, cls, tip;
       if (price <= free - cushion) { v = 'Yes, comfortably.'; cls = 'good'; tip = `After it you still have ${inr(free - price)} for ${days} days.`; }

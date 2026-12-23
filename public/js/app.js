@@ -413,7 +413,7 @@ $('#iList').addEventListener('click',async e=>{const ed=e.target.closest('[data-
     S.inv=S.inv.filter(x=>x.id!==h.id);toast('Deleted');await snapDay();rInvest()}});
 
 /* ---------- phone app: install, offline saving, reminders ---------- */
-const APP_VERSION='22 Dec 2026 · invest and calendar';
+const APP_VERSION='23 Dec 2026 · card EMIs';
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
   addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),30*60e3)}).catch(e=>console.warn('sw',e)))}
@@ -990,15 +990,15 @@ $('#gForm').addEventListener('submit',async e=>{e.preventDefault();
 
 /* ===== Loans: credit cards, personal loans and home loans ===== */
 S.loans=[];S.lpay=[];S.lk='card';S.lnEdit=null;
-const LKIND={card:'Credit card',personal:'Personal loan',home:'Home loan'};
-const loanRow=r=>({id:r.id,kind:r.kind,name:r.name,lender:r.lender||'',prin:+r.principal,rate:+r.rate,tenure:r.tenure_months,start:r.start_date,emi:+r.emi,dueDay:r.due_day,next:r.next_due,bal:+r.outstanding,limit:+r.credit_limit,min:+r.min_due,auto:!!r.auto_emi,money:!!r.log_money,status:r.status,note:r.note||''});
+const LKIND={card:'Credit card',personal:'Personal loan',home:'Home loan',card_emi:'Card EMI'};
+const loanRow=r=>({id:r.id,kind:r.kind,name:r.name,lender:r.lender||'',prin:+r.principal,rate:+r.rate,tenure:r.tenure_months,start:r.start_date,emi:+r.emi,dueDay:r.due_day,next:r.next_due,bal:+r.outstanding,limit:+r.credit_limit,min:+r.min_due,auto:!!r.auto_emi,money:!!r.log_money,card:r.card_id||'',status:r.status,note:r.note||''});
 const payRow=r=>({id:r.id,loan:r.loan_id,d:r.date,amt:+r.amount,kind:r.kind,int:+r.interest,prin:+r.principal,bal:+r.balance_after,tx:r.tx_id||'',ts:r.created_at});
 const r2=n=>Math.round((+n||0)*100)/100;
 const mRate=l=>l.rate/1200;/* rate is kept as % a year, for cards too */
 function emiFor(P,rate,n){const r=rate/1200;if(!(P>0)||!(n>0))return 0;return r?P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):P/n}
 /* months and interest needed to clear a balance with a fixed monthly payment (plus an optional one-time payment now) */
 function payoff(bal,rate,pay,once=0){const r=rate/1200;let b=Math.max(0,bal-once),m=0,int=0;if(b<=0.005)return{m:0,int:0};if(!(pay>0)||pay<=b*r+0.01)return{m:Infinity,int:Infinity};
-  while(b>0.005&&m<1200){const i=b*r;int+=i;b=b+i-pay;m++}return{m,int}}
+  while(b>1&&m<1200){const i=b*r;int+=i;b=b+i-pay;m++}return{m,int}}/* under ₹1 left counts as cleared (EMIs are rounded) */
 function balAfter(P,rate,emi,k){const r=rate/1200;if(!r)return Math.max(0,P-emi*k);const g=Math.pow(1+r,k);return Math.max(0,P*g-emi*(g-1)/r)}
 const addMonths=(d,n,day)=>{const[y,m,dd]=d.split('-').map(Number);const t=(m-1)+n,ny=y+Math.floor(t/12),nm=((t%12)+12)%12+1,D=day||dd;return`${ny}-${pad(nm)}-${pad(Math.min(D,new Date(ny,nm,0).getDate()))}`};
 function dueFrom(day,from){const[y,m]=from.split('-').map(Number);const d=`${y}-${pad(m)}-${pad(Math.min(day,new Date(y,m,0).getDate()))}`;return d>=from?d:addMonths(d,1,day)}
@@ -1036,18 +1036,18 @@ async function runLoans(){
 /* screen */
 function rLoans(){
   if(!$('#lnList'))return;
-  const act=S.loans.filter(l=>l.status==='active'),closed=S.loans.filter(l=>l.status!=='active'),loansA=act.filter(l=>l.kind!=='card'),cards=act.filter(l=>l.kind==='card');
+  const act=S.loans.filter(l=>l.status==='active'),closed=S.loans.filter(l=>l.status!=='active'&&l.kind!=='card_emi'),loansA=act.filter(l=>l.kind!=='card'),cards=act.filter(l=>l.kind==='card'),cEmis=act.filter(l=>l.kind==='card_emi'),plainL=loansA.filter(l=>l.kind!=='card_emi');
   rDue();if(S.view!=='loans')return;
   if(S.loansErr==='setup'){$('#lnTot').innerHTML='';$('#lnAdvice').innerHTML='<div class="alert"><b>One step left:</b> the Loans tab needs its database table. In Supabase, open <b>SQL Editor</b>, paste in everything from <code>supabase/update-3-loans.sql</code>, click <b>Run</b>, then reload Roz.</div>';$('#lnList').innerHTML='';$('#lnDue').innerHTML='';return}
   const infos=new Map(S.loans.map(l=>[l.id,loanInfo(l)]));
   const emis=loansA.reduce((a,l)=>a+l.emi,0),cardDue=cards.reduce((a,l)=>a+l.bal,0),intLeft=loansA.reduce((a,l)=>{const i=infos.get(l.id).intLeft;return a+(isFinite(i)?i:0)},0);
   const frees=loansA.map(l=>infos.get(l.id).freeBy).filter(Boolean).sort(),freeBy=frees[frees.length-1];
-  $('#lnTot').innerHTML=`<div class="pot"><span class="lbl">Total you owe</span><b class="loss">${inr(loansOwed())}</b><span class="lbl">${act.length?act.length+' active · '+[loansA.length?loansA.length+' loan'+(loansA.length>1?'s':''):'',cards.length?cards.length+' card'+(cards.length>1?'s':''):''].filter(Boolean).join(', '):'nothing added yet'}</span></div>
-    <div class="pot"><span class="lbl">EMIs each month</span><b>${inr(emis)}</b><span class="lbl">${cardDue?'plus card bills '+inr(cardDue):'no card bill due'}</span></div>
+  $('#lnTot').innerHTML=`<div class="pot"><span class="lbl">Total you owe</span><b class="loss">${inr(loansOwed())}</b><span class="lbl">${act.length?act.length+' active · '+[plainL.length?plainL.length+' loan'+(plainL.length>1?'s':''):'',cards.length?cards.length+' card'+(cards.length>1?'s':''):'',cEmis.length?cEmis.length+' card EMI'+(cEmis.length>1?'s':''):''].filter(Boolean).join(', '):'nothing added yet'}</span></div>
+    <div class="pot"><span class="lbl">EMIs each month</span><b>${inr(emis)}</b><span class="lbl">${cEmis.length?'incl. card EMIs '+inr(cEmis.reduce((a,l)=>a+l.emi,0))+' · ':''}${cardDue?'plus card bills '+inr(cardDue):'no card bill due'}</span></div>
     <div class="pot"><span class="lbl">Interest still to pay</span><b>${inr(intLeft)}</b><span class="lbl">on loans, if you pay just the EMI</span></div>
     <div class="pot"><span class="lbl">Debt-free by</span><b>${freeBy?esc(monLbl(freeBy)):'–'}</b><span class="lbl">${freeBy?'when the last loan ends':'add a loan with its EMI'}</span></div>`;
   const order=act.filter(l=>l.bal>0).sort((a,b)=>b.rate-a.rate),tips=[];
-  if(order.length>1)tips.push(`<div><b>Got extra money? Pay in this order</b>${order.map(l=>`${esc(l.name)} (${l.kind==='card'?r2(l.rate/12)+'% a month, about '+Math.round(l.rate)+'% a year':r2(l.rate)+'% a year'})`).join(' → ')}. The highest interest costs you the most, so clearing it first saves the most.</div>`);
+  if(order.length>1)tips.push(`<div><b>Got extra money? Pay in this order</b>${order.map(l=>`${esc(l.name)} (${l.kind==='card_emi'&&!l.rate?'no-cost EMI, 0%':l.kind==='card'?r2(l.rate/12)+'% a month, about '+Math.round(l.rate)+'% a year':r2(l.rate)+'% a year'})`).join(' → ')}. The highest interest costs you the most, so clearing it first saves the most.</div>`);
   if(cards.some(l=>l.bal>0))tips.push(`<div class="warn"><b>Pay card bills in full</b>A card bill that is not paid in full is charged interest on the whole bill, not just the unpaid part, and you lose the interest-free days on new spends. Paying only the minimum keeps you in debt for years.</div>`);
   $('#lnAdvice').innerHTML=tips.length?`<div class="ins">${tips.join('')}</div>`:'';
   const due=act.filter(l=>l.bal>0&&l.next&&daysTo(l.next)<=7&&!(l.auto&&daysTo(l.next)>=0&&l.kind!=='card')).sort((a,b)=>a.next<b.next?-1:1);
@@ -1058,10 +1058,12 @@ function rLoans(){
     const paysFY=S.lpay.filter(p=>p.loan===l.id&&p.d>=fy&&(p.kind==='emi'||p.kind==='extra'));
     const fact=(k,v,s)=>`<div><span class="lbl">${k}</span><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
     let facts='',extra='',bar='';
-    if(isCard){const u=i.util;
-      bar=u!=null?`<div class="bar"><i class="${u>.3?'hi':''}" style="width:${Math.min(100,u*100).toFixed(1)}%"></i></div><div class="lbl">Using ${Math.round(u*100)}% of your ${inr(l.limit)} limit${u>.3?' · keeping it under 30% is better for your credit score':''}</div>`:'';
+    if(isCard){const kids=S.loans.filter(x=>x.kind==='card_emi'&&x.card===l.id),kA=kids.filter(x=>x.status==='active'),blocked=kA.reduce((a,x)=>a+x.bal,0),u=l.limit>0?(l.bal+blocked)/l.limit:null;
+      bar=u!=null?`<div class="bar"><i class="${u>.3?'hi':''}" style="width:${Math.min(100,u*100).toFixed(1)}%"></i></div><div class="lbl">Using ${Math.round(u*100)}% of your ${inr(l.limit)} limit${blocked?' (EMIs hold '+inr(blocked)+' of it)':''}${u>.3?' · keeping it under 30% is better for your credit score':''}</div>`:'';
       facts=fact('Pay by',l.next?esc(nice(l.next)):'–',l.next?whenTxt(l.next):'')+fact('Minimum due',inr(l.min))+fact('Interest',r2(l.rate/12)+'% a month','about '+Math.round(l.rate)+'% a year');
-      extra=l.bal>0?`<p class="note">Pay ${inr(l.bal)} in full and you pay no interest. Pay less and the bank charges about ${inr(i.intMonth)} a month in interest, plus GST, until it is cleared.</p>`:'<p class="note">No bill right now. When your next statement comes, tap <b>New bill</b>.</p>'}
+      extra=l.bal>0?`<p class="note">Pay ${inr(l.bal)} in full and you pay no interest. Pay less and the bank charges about ${inr(i.intMonth)} a month in interest, plus GST, until it is cleared.</p>`:'<p class="note">No bill right now. When your next statement comes, tap <b>New bill</b>.</p>'
+      extra+=`<div class="ce-box"><div class="flex"><b>EMIs on this card</b><span class="sp"></span>${done?'':`<button type="button" class="ghost sm" data-cenew="${esc(l.id)}">+ Add EMI</button>`}</div>${kids.length?kids.map(x=>{const xi=infos.get(x.id),fin=x.status!=='active'||x.bal<=0,paidN=x.tenure&&isFinite(xi.left)?Math.max(0,x.tenure-xi.left):null;
+        return`<div class="row ce${fin?' fin':''}"><div>${esc(x.name)}<small>${fin?'finished':`${inr(x.emi)} a month · ${isFinite(xi.left)?num(xi.left)+(x.tenure?' of '+x.tenure:'')+' left':'–'}${xi.freeBy?' · ends '+esc(monLbl(xi.freeBy)):''} · ${x.rate?r2(x.rate)+'% a year':'no-cost'}`}</small>${x.tenure&&!fin&&paidN!=null?`<div class="bar sm"><i style="width:${(paidN/x.tenure*100).toFixed(1)}%"></i></div>`:''}</div><span class="amt ${fin?'gain':'loss'}">${fin?'done':inr(x.bal)}</span><span><button type="button" class="x sm" data-ceedit="${esc(x.id)}">Edit</button><button type="button" class="x sm" data-ldel="${esc(x.id)}" aria-label="Delete ${esc(x.name)}">✕</button></span></div>`}).join(''):'<p class="note" style="margin:6px 0 0">Bought something on EMI with this card? Add it here. Roz counts one EMI on each card bill and shows how many are left.</p>'}${kA.length?`<p class="note" style="margin:8px 0 0">These EMIs come on your card bill, so pay them with <b>Pay bill</b>. They still owe ${inr(blocked)}, and ${inr(kA.reduce((a,x)=>a+Math.min(x.emi,x.bal),0))} of each bill is EMIs.</p>`:''}</div>`;}
     else{
       bar=i.paidPct!=null?`<div class="bar"><i style="width:${(i.paidPct*100).toFixed(1)}%"></i></div><div class="lbl">${Math.round(i.paidPct*100)}% paid off of ${inr(l.prin)}</div>`:'';
       facts=fact('EMI',inr(l.emi),l.auto?'auto-debit':'')+fact('Next EMI',l.next&&!done?esc(nice(l.next)):'–',l.next&&!done?whenTxt(l.next):'')+fact('EMIs left',done?'0':isFinite(i.left)?num(i.left):'–',done?'':isFinite(i.left)?yrsTxt(i.left):'EMI is too low to clear it')+fact('Debt-free by',i.freeBy&&!done?esc(monLbl(i.freeBy)):'–')+fact('Interest still to pay',done?inr(0):isFinite(i.intLeft)?inr(i.intLeft):'–')+fact('Rate',r2(l.rate)+'% a year');
@@ -1074,9 +1076,9 @@ function rLoans(){
       <h3 style="margin:10px 0 0">${esc(l.name)}</h3><div class="ln-big"><b class="${l.bal>0?'loss':'gain'}">${inr(l.bal)}</b><span class="lbl">${isCard?'bill to pay':'still to repay'}</span></div>${bar}
       <div class="ln-facts">${facts}</div>${extra}${l.note?`<p class="note">${esc(l.note)}</p>`:''}
       <div class="flex ln-act">${btns}<span class="sp"></span><button type="button" class="x sm" data-ledit="${esc(l.id)}">Edit</button><button type="button" class="x sm" data-ldel="${esc(l.id)}" aria-label="Delete ${esc(l.name)}">✕</button></div></div>`};
-  $('#lnList').innerHTML=[...act,...closed].map(card).join('');rWhatIfLoan()}
+  $('#lnList').innerHTML=[...act.filter(l=>l.kind!=='card_emi'),...closed].map(card).join('');rWhatIfLoan()}
 function rWhatIfLoan(){if(S.view!=='loans')return;const opts=S.loans.filter(l=>l.status==='active'&&l.kind!=='card'&&l.bal>0),sel=$('#wfLoan'),cur=sel.value;
-  sel.innerHTML=opts.length?opts.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join(''):'<option value="">Add a loan first</option>';if(opts.some(l=>l.id===cur))sel.value=cur;
+  sel.innerHTML=opts.length?opts.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}${l.kind==='card_emi'?' (card EMI)':''}</option>`).join(''):'<option value="">Add a loan first</option>';if(opts.some(l=>l.id===cur))sel.value=cur;
   const l=opts.find(x=>x.id===sel.value);if(!l){$('#wfOut').innerHTML='<p class="note">Works for personal and home loans once they have an EMI.</p>';return}
   const once=Math.max(0,+$('#wfOnce').value||0),em=Math.max(0,+$('#wfMonth').value||0),a=payoff(l.bal,l.rate,l.emi),b=payoff(l.bal,l.rate,l.emi+em,once);
   if(!isFinite(a.m)){$('#wfOut').innerHTML='<p class="note">The EMI for this loan is lower than its monthly interest. Check the EMI and rate with Edit.</p>';return}
@@ -1125,6 +1127,33 @@ function editLoan(l){S.lnEdit=l.id;setLKind(l.kind);const set=(s,x)=>$(s).value=
   set('#lnName',l.name);set('#lnLender',l.lender);set('#lnLimit',l.limit||'');set('#lnPrin',l.prin||'');set('#lnRate',l.kind==='card'?r2(l.rate/12):l.rate);set('#lnStart',l.start||'');set('#lnTenure',l.tenure||'');set('#lnEmi',l.emi||'');
   set('#lnBal',l.bal);set('#lnMin',l.min||'');set('#lnDueDay',l.dueDay||'');set('#lnNote',l.note);$('#lnAuto').checked=l.auto;$('#lnMoney').checked=l.money;
   $('#lnFormTitle').textContent='Edit '+l.name;$('#lnCancel').hidden=false;$('#lnSave').textContent='Save changes';$('#lnMsg').textContent='';$('#lnFormPan').scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* EMIs on a credit card (a purchase turned into monthly EMIs). Each is a row in loans with kind card_emi and card_id = the card. */
+let ceCard=null,ceEdit=null;
+function ceCalc(){const f=$('#ceForm'),P=+f.amt.value||0,n=Math.round(+f.n.value||0),rate=+f.rate.value||0,paid=Math.min(n,Math.max(0,Math.round(+f.paid.value||0)));
+  const emi=+f.emi.value||r2(emiFor(P,rate,n)),bal=f.bal.value!==''?+f.bal.value:(P&&n&&emi?r2(balAfter(P,rate,emi,paid)):null);
+  $('#ceOut').textContent=P&&n?`EMI about ${inr(emi)} a month · ${n-paid} left · still to repay ${bal==null?'–':inr(bal)}`+(rate?` · interest in total about ${inr(Math.max(0,emi*n-P))}`:' · no extra interest'):'';
+  f.emi.placeholder=P&&n?String(Math.round(emiFor(P,rate,n))):'worked out for you';return{P,n,rate,paid,emi,bal}}
+function openCe(card,x){ceCard=card;ceEdit=x||null;const f=$('#ceForm');f.reset();
+  $('#ceTitle').textContent=x?'Edit card EMI':'Add EMI on '+card.name;
+  if(x){f.what.value=x.name;f.amt.value=x.prin||'';f.rate.value=x.rate||'';f.n.value=x.tenure||'';f.emi.value=x.emi||'';f.bal.value=x.bal;const i=loanInfo(x);f.paid.value=x.tenure&&isFinite(i.left)?Math.max(0,x.tenure-i.left):''}
+  $('#ceMsg').textContent='';$('#ceBox').hidden=false;ceCalc();setTimeout(()=>f.what.focus(),30)}
+$('#ceForm').addEventListener('input',e=>{if(e.target.name!=='bal'&&e.target.name!=='what'&&!ceEdit)$('#ceForm').bal.value='';ceCalc()});
+$('#ceCancel').onclick=()=>{$('#ceBox').hidden=true;ceCard=ceEdit=null};
+$('#ceForm').addEventListener('submit',async e=>{e.preventDefault();const f=$('#ceForm'),card=ceCard,old=ceEdit;if(!card)return;const c=ceCalc(),msg=t=>$('#ceMsg').textContent=t;
+  if(!(c.P>0)||!(c.n>0)){msg('Add the amount and the number of EMIs.');return}if(c.rate>=60){msg('Type the yearly rate, e.g. 15. Use 0 for a no-cost EMI.');return}
+  const emi=r2(c.emi),bal=r2(c.bal??c.P);if(!(emi>0)){msg('Add the monthly EMI.');return}
+  const next=old?.next||card.next||(card.dueDay?dueFrom(card.dueDay,addDays(today(),1)):addMonths(today(),1));
+  const row={kind:'card_emi',card_id:card.id,name:(f.what.value.trim()||'EMI on '+card.name).slice(0,80),lender:card.name.slice(0,80),principal:r2(c.P),rate:r2(c.rate),tenure_months:Math.min(600,c.n),start_date:null,emi,due_day:card.dueDay||+next.slice(8),next_due:next,outstanding:bal,credit_limit:0,min_due:0,auto_emi:true,log_money:false,status:bal>0?'active':'closed',note:'',updated_at:new Date().toISOString()};
+  $('#ceGo').disabled=true;
+  try{const q=old?S.sb.from('loans').update(row).eq('id',old.id).select().single():S.sb.from('loans').insert({...row,user_id:S.uid}).select().single();
+    const{data,error}=await q;if(error){if(/card_id|loans_kind_check|violates check|column/i.test(error.message||'')){msg('One step left: run supabase/update-8-card-emi.sql in Supabase SQL Editor, then try again.');return}failed(error);return}
+    const l=loanRow(data),i=S.loans.findIndex(x=>x.id===l.id);if(i>=0)S.loans[i]=l;else S.loans.push(l);
+    $('#ceBox').hidden=true;ceCard=ceEdit=null;toast(old?'Card EMI updated':'Card EMI added');rLoans();snapDay()}
+  finally{$('#ceGo').disabled=false}});
+$('#lnList').addEventListener('click',e=>{const b=e.target.closest('[data-cenew],[data-ceedit]');if(!b)return;
+  if(b.dataset.cenew){const c=S.loans.find(x=>x.id===b.dataset.cenew);if(c)openCe(c)}else{const x=S.loans.find(y=>y.id===b.dataset.ceedit),c=x&&S.loans.find(y=>y.id===x.card);if(x)openCe(c||{id:x.card,name:x.lender,next:x.next,dueDay:x.dueDay},x)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ceBox').hidden)$('#ceCancel').click()});
 
 /* payments */
 let lpCur=null;
@@ -1184,9 +1213,9 @@ $('#lnList').addEventListener('click',async e=>{const b=e.target.closest('[data-
   if(b.dataset.lnew){resetLoan();setLKind(b.dataset.lnew);$('#lnFormPan').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#lnName').focus(),300);return}
   const id=b.dataset.lpay||b.dataset.lhist||b.dataset.ledit||b.dataset.ldel,l=S.loans.find(x=>x.id===id);if(!l)return;
   if(b.dataset.lpay)openPay(l,b.dataset.m);else if(b.dataset.lhist)openHist(l);else if(b.dataset.ledit)editLoan(l);
-  else{const r=await ask('Delete '+l.name+'?','This removes it and its payment history from Loans. Entries already added to Money stay there.',[{label:'Delete it',value:'yes'},{label:'Keep it',value:'no'}]);
+  else{const r=await ask('Delete '+l.name+'?','This removes it'+(l.kind==='card'&&S.loans.some(x=>x.card===l.id)?', the EMIs on it':'')+' and its payment history from Loans. Entries already added to Money stay there.',[{label:'Delete it',value:'yes'},{label:'Keep it',value:'no'}]);
     if(!r||r.pot!=='yes')return;const{error}=await S.sb.from('loans').delete().eq('id',l.id);if(error){failed(error);return}
-    S.loans=S.loans.filter(x=>x.id!==l.id);S.lpay=S.lpay.filter(x=>x.loan!==l.id);if(S.lnEdit===l.id)resetLoan();toast('Deleted');rLoans();snapDay()}});
+    S.loans=S.loans.filter(x=>x.id!==l.id&&x.card!==l.id);S.lpay=S.lpay.filter(x=>x.loan!==l.id);if(S.lnEdit===l.id)resetLoan();toast('Deleted');rLoans();snapDay()}});
 setLKind('card');
 
 /* sign-in, profile and admin */
